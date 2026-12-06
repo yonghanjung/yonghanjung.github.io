@@ -2230,8 +2230,239 @@
       },
     ],
   };
-  function makeExpandedQuestion(typeId, params = expandedFamilies[typeId][1]()) {
-    const [section, , solve] = expandedFamilies[typeId];
+  // These stories depend on when a rule applies, what a count includes, or how two quantities differ.
+  const contextualFamilies = {
+    narrative_breaks_between_batches: [
+      "narrative",
+      () => {
+        const batch = rand(2, 4);
+        return [batch * rand(2, 5) + rand(0, batch - 1), batch, rand(2, 5), rand(2, 6)];
+      },
+      (plants, batch, minutes, rest) => {
+        const breaks = Math.floor((plants - 1) / batch);
+        const total = plants * minutes + breaks * rest;
+        return problemTask(
+          `Mina waters ${plants} plants. Each plant takes ${minutes} minutes. After every ${batch} plants, she takes a ${rest}-minute break if she still has plants to water. How many minutes pass from when she starts until she finishes the last plant?`,
+          resultValue(total),
+          "Mark where a break happens. At each mark, check whether any plants are still left.",
+          `Watering takes ${plants} × ${minutes} = ${plants * minutes} minutes. ${
+            breaks === 1 ? "There is one break" : `There are ${breaks} breaks`
+          } before the last plant is done, for ${breaks * rest} more minutes. Total: ${total} minutes.`,
+          wholeResponse("Total time", "min")
+        );
+      },
+    ],
+    narrative_both_activities: [
+      "narrative",
+      () => [rand(3, 9), rand(3, 9), rand(2, 7)],
+      (drawOnly, braceletOnly, both) => {
+        const total = drawOnly + braceletOnly + both;
+        const drew = drawOnly + both;
+        const made = braceletOnly + both;
+        return problemTask(
+          `Every one of the ${total} children drew a picture, made a bracelet, or did both. ${drew} children drew a picture. ${made} children made a bracelet. How many children did both?`,
+          resultValue(both),
+          "Think about where a child who did both appears when you count the two activities.",
+          `${drew} + ${made} = ${drew + made} activity counts. The ${total} children each appear at least once. The extra ${
+            drew + made
+          } − ${total} = ${both} counts are the children who appear twice.`,
+          wholeResponse("Children who did both")
+        );
+      },
+    ],
+    narrative_group_must_fit: [
+      "narrative",
+      () => {
+        const capacity = rand(7, 11);
+        const inside = rand(3, capacity - 1);
+        const space = capacity - inside;
+        return [capacity, inside, rand(Math.max(1, space - 2), space + 3), rand(1, inside - 1), rand(2, capacity - 1)];
+      },
+      (capacity, inside, first, leave, second) => {
+        const firstFits = inside + first <= capacity;
+        const afterFirst = inside + (firstFits ? first : 0);
+        const waiting = afterFirst - leave;
+        const secondFits = waiting + second <= capacity;
+        const total = waiting + (secondFits ? second : 0);
+        return problemTask(
+          `A tent can hold up to ${capacity} people. There are ${inside} people inside. If everyone in a group fits, the whole group enters. Otherwise the whole group walks away without entering. A group of ${first} tries to enter. Then ${
+            leave === 1 ? "one person leaves" : `${leave} people leave`
+          } the tent, and a group of ${second} tries to enter. How many people are inside after the second group tries?`,
+          resultValue(total),
+          "For each group, count the empty places just before the group tries to enter. A group that cannot fit adds zero people.",
+          `The first group ${firstFits ? "fits" : "does not fit"}, so there are ${afterFirst} people inside. After ${
+            leave === 1 ? "one person leaves" : `${leave} people leave`
+          }, the count is ${waiting}. The second group ${secondFits ? "fits" : "does not fit"}, so the final count is ${total}.`,
+          wholeResponse("People inside")
+        );
+      },
+    ],
+    narrative_departure_boundary: [
+      "narrative",
+      () => [rand(9, 33), rand(4, 9), rand(1, 4), rand(0, 4), rand(3, 8), rand(0, 2), rand(0, 2)],
+      (start, walk, gap, wait, spacing, missed, rotation) => {
+        const time = (m) => `3:${String(m).padStart(2, "0")}`;
+        const ready = start + walk;
+        const next = ready + wait;
+        const departures = [
+          [next, next + gap, next + gap + spacing],
+          [ready - gap, next, next + spacing],
+          [ready - gap - spacing, ready - gap, next],
+        ][missed].map(time);
+        const choices = [...departures.slice(rotation), ...departures.slice(0, rotation)];
+        return problemTask(
+          `Lena leaves the library at ${time(start)} p.m. It takes ${walk} minutes to walk to the bus stop. Buses leave at ${departures.join(
+            ", "
+          )} p.m. She can get on a bus if she reaches the stop before it leaves or right when it leaves. What is the first bus she can take?`,
+          resultValue(time(next)),
+          "Work out when Lena gets to the stop. Then check the departure times in order.",
+          `Lena gets there at ${time(ready)} p.m. ${
+            missed ? `The ${departures.slice(0, missed).join(" and ")} ${missed === 1 ? "bus has" : "buses have"} already left. ` : ""
+          }She gets there ${wait ? "before" : "right at"} ${time(next)}, so the first bus she can take is the ${time(next)} bus.`,
+          choiceResponse("First bus", choices)
+        );
+      },
+    ],
+    narrative_tower_clues: [
+      "narrative",
+      () => [rand(6, 19), rand(2, 5), rand(0, 3)],
+      (base, step, rotation) => {
+        const heights = range(0, 3).map((index) => base + step * index);
+        const listed = [...heights.slice(rotation), ...heights.slice(0, rotation)];
+        return problemTask(
+          `Four children built one tower each. Their towers are ${listed.join(", ")} cm tall. Each tower has a different height. Maya's tower is ${
+            step * 2
+          } cm taller than Ben's tower. Ben's tower is taller than Nia's tower. How tall is Omar's tower?`,
+          resultValue(heights[2]),
+          "Check which heights could be Ben's. There must be a tower below his and another far enough above his.",
+          `A tower ${step * 2} cm taller than Ben's is possible only if Ben is at ${heights[0]} or ${
+            heights[1]
+          } cm. Ben cannot have the shortest tower, so Ben has ${heights[1]} cm, Maya has ${heights[3]} cm, and Nia has ${
+            heights[0]
+          } cm. Omar has the remaining height, ${heights[2]} cm.`,
+          wholeResponse("Omar's tower", "cm")
+        );
+      },
+    ],
+    narrative_count_at_opening: [
+      "narrative",
+      () => {
+        const before = rand(4, 10);
+        return [before, rand(before + 3, 22), rand(2, 5), rand(2, 6)];
+      },
+      (before, opening, helpers, each) => {
+        const added = helpers * each;
+        const total = opening + added;
+        return problemTask(
+          `Before the library opened, Jo put ${before} books on a cart. At opening time the cart held ${opening} books. Later ${helpers} helpers each put ${each} more books on the cart. No one took any books off. How many books are on the cart now?`,
+          resultValue(total),
+          "Which count tells you how many books were already on the cart when the library opened? Which books were added after that count?",
+          `The count of ${opening} books at opening already includes the earlier ${before}. Only ${helpers} × ${each} = ${added} books are added after that. The cart now has ${total} books.`,
+          wholeResponse("Books on the cart")
+        );
+      },
+    ],
+    narrative_only_inside_scores: [
+      "narrative",
+      () => [rand(3, 7), rand(1, 4), rand(1, 4), rand(2, 5)],
+      (inside, bounced, missed, points) => {
+        const throws = inside + bounced + missed;
+        return problemTask(
+          `Noah throws ${throws} beanbags at a bucket. ${
+            bounced === 1 ? "One lands in the bucket but bounces out" : `${bounced} land in the bucket but bounce out`
+          }. ${
+            missed === 1 ? "One misses the bucket" : `${missed} miss the bucket`
+          }. The rest stay in the bucket. Only beanbags that stay in the bucket earn points, at ${points} points each. How many points does Noah earn?`,
+          resultValue(inside * points),
+          "Sort the beanbags into ones that score and ones that do not. Check the rule for the bags that bounce out.",
+          `${throws} − ${bounced} − ${missed} = ${inside} beanbags stay inside. Each earns ${points} points, so Noah earns ${inside} × ${points} = ${
+            inside * points
+          } points.`,
+          wholeResponse("Points")
+        );
+      },
+    ],
+    narrative_joiners_second_round: [
+      "narrative",
+      () => [rand(3, 8), rand(2, 4), rand(1, 4), rand(1, 3)],
+      (first, eachFirst, joined, eachSecond) => {
+        const firstCount = first * eachFirst;
+        const secondCount = (first + joined) * eachSecond;
+        return problemTask(
+          `In round one, ${first} children each make ${eachFirst} paper flowers for a display. Then ${
+            joined === 1 ? "one more child joins" : `${joined} more children join`
+          } the group. In the next round, everyone in the group makes ${
+            eachSecond === 1 ? "one flower" : `${eachSecond} flowers`
+          }. How many flowers did the children make in the two rounds?`,
+          resultValue(firstCount + secondCount),
+          "Count how many children are there in each round. The children who join only take part in the second round.",
+          `In round one, ${first} × ${eachFirst} = ${firstCount} flowers. In round two, ${
+            first + joined
+          } children make ${secondCount} flowers. In all, they make ${firstCount + secondCount} flowers.`,
+          wholeResponse("Flowers in all")
+        );
+      },
+    ],
+    narrative_coins_and_value: [
+      "narrative",
+      () => {
+        const dimes = rand(3, 5);
+        const nickels = rand(1, 2);
+        const pennies = rand(7, 9);
+        const quarters = rand(1, 2);
+        return [dimes, nickels, pennies, quarters, rand(0, 1), rand(0, 1)];
+      },
+      (dimes, nickels, pennies, quarters, swap, reverse) => {
+        const [first, second] = swap ? ["Leo", "Ada"] : ["Ada", "Leo"];
+        const firstCount = dimes + nickels;
+        const secondCount = quarters + pennies;
+        const firstValue = 10 * dimes + 5 * nickels;
+        const secondValue = 25 * quarters + pennies;
+        const coinWinner = firstCount > secondCount ? first : second;
+        const valueWinner = firstValue > secondValue ? first : second;
+        const label = (coins, money) => `More coins: ${coins}. More money: ${money}.`;
+        const facts = [
+          `${first} has ${dimes} dimes and ${nickels} ${nickels === 1 ? "nickel" : "nickels"}.`,
+          `${second} has ${quarters} ${quarters === 1 ? "quarter" : "quarters"} and ${pennies} pennies.`,
+        ];
+        if (reverse) facts.reverse();
+        return problemTask(
+          `${facts.join(" ")} A dime is worth 10¢, a nickel 5¢, a quarter 25¢, and a penny 1¢. Who has more coins? Who has more money?`,
+          resultValue(label(coinWinner, valueWinner)),
+          "Count the coins first. Then make a separate count of how many cents the coins are worth.",
+          `${first} has ${firstCount} coins worth ${firstValue}¢. ${second} has ${secondCount} coins worth ${secondValue}¢. ${coinWinner} has more coins, and ${valueWinner} has more money.`,
+          choiceResponse("More coins and more money", [label("Ada", "Ada"), label("Ada", "Leo"), label("Leo", "Ada"), label("Leo", "Leo")])
+        );
+      },
+    ],
+    narrative_pass_included_rides: [
+      "narrative",
+      () => {
+        const perRide = rand(3, 6);
+        const included = rand(2, 4);
+        return [perRide, included, rand(perRide * included - 4, perRide * included + 5), rand(2, 5), rand(1, included + 5)];
+      },
+      (perRide, included, pass, extra, rides) => {
+        const over = Math.max(0, rides - included);
+        const a = rides * perRide;
+        const b = pass + over * extra;
+        return problemTask(
+          `At a bike shop, Plan A charges $${perRide} for each ride with no starting fee. Plan B charges $${pass} for a pass that includes the first ${included} rides. After that, each extra ride costs $${extra}. For ${rides} ${
+            rides === 1 ? "ride" : "rides"
+          }, which plan costs less in total, or do they cost the same?`,
+          resultValue(a === b ? "Same total" : a < b ? "Plan A" : "Plan B"),
+          "For Plan B, check how many of the rides are already covered by the pass.",
+          `Plan A costs ${rides} × $${perRide} = $${a}. ${
+            over === 0 ? "The pass covers every ride." : over === 1 ? "One ride costs extra." : `${over} rides cost extra.`
+          } Plan B costs $${pass} + $${over * extra} = $${b}. ${a === b ? "The plans cost the same." : `${a < b ? "Plan A" : "Plan B"} costs less.`}`,
+          choiceResponse("Less expensive plan", ["Plan A", "Same total", "Plan B"])
+        );
+      },
+    ],
+  };
+  const questionProfiles = { ...expandedFamilies, ...contextualFamilies };
+  function makeProfileQuestion(typeId, params = questionProfiles[typeId][1]()) {
+    const [section, , solve] = questionProfiles[typeId];
     if (!Array.isArray(params) || params.length !== solve.length || !params.every((n) => int(n, 0, 3000))) throw Error("Invalid problem values");
     const view = solve(...params);
     for (const f of view.response.fields) {
@@ -2241,9 +2472,9 @@
     }
     return { id: questionId(), section, typeId, shapeId: typeId, params, ...view, signature: JSON.stringify([section, typeId, params]) };
   }
-  function verifyExpandedQuestion(q) {
+  function verifyProfileQuestion(q) {
     try {
-      const built = makeExpandedQuestion(q.typeId, q.params);
+      const built = makeProfileQuestion(q.typeId, q.params);
       const errors = Object.keys(built).filter((key) => key !== "id" && !same(q[key], built[key]));
       return { ok: !errors.length, errors };
     } catch (error) {
@@ -2978,7 +3209,7 @@
     return { ok: !errors.length, errors };
   }
   function verifyQuestion(q) {
-    if (Object.hasOwn(expandedFamilies, q?.typeId)) return verifyExpandedQuestion(q);
+    if (Object.hasOwn(questionProfiles, q?.typeId)) return verifyProfileQuestion(q);
     if (q?.section === "decimal") {
       try {
         const expected = makeDecimalQuestion(q.params);
@@ -3018,8 +3249,8 @@
     return { ok: !errors.length, errors };
   }
   function makeQuestion(section, options = {}) {
-    if (Object.hasOwn(expandedFamilies, options.typeId)) {
-      const q = makeExpandedQuestion(options.typeId);
+    if (Object.hasOwn(questionProfiles, options.typeId)) {
+      const q = makeProfileQuestion(options.typeId);
       if (q.section !== section) throw Error("Problem section mismatch");
       return q;
     }
@@ -3201,9 +3432,11 @@
       return [section, base.pop()];
     });
   }
+  const contextRequests = Object.keys(contextualFamilies).map((typeId) => ({ typeId }));
   function generateSelectedRound(options) {
     const domains = normalizeDomains(options.domains);
-    const expanded = options.bank === "expanded";
+    const contextual = options.bank === "contextual" && domains.includes("narrative");
+    const expanded = ["expanded", "contextual"].includes(options.bank);
     if (domains.length === 1 && (!expanded || PRACTICE_SECTIONS.includes(domains[0]))) {
       const s = domains[0],
         practice = selectedPractice(s, options);
@@ -3218,7 +3451,13 @@
     const settings = Object.fromEntries(domains.map((s) => [s, selectedPractice(s, options)]));
     const config = JSON.stringify(domains.map((s) => [s, settings[s]]));
     const randomKey = date ? null : options.roundKey ?? Array.from(root.crypto.getRandomValues(new Uint32Array(2)), (n) => n.toString(36)).join("-");
-    const version = expanded ? "HM6-expanded-v1" : domains.includes("findfix") ? "HM6-selected-v2" : "HM6-selected-v1";
+    const version = contextual
+      ? "HM6-context-v1"
+      : expanded
+        ? "HM6-expanded-v1"
+        : domains.includes("findfix")
+          ? "HM6-selected-v2"
+          : "HM6-selected-v1";
     const key = `${version}|${date || randomKey}|${config}`;
     const rolling = date ? [] : [...(options.baselineFingerprints || []), ...(options.recentFingerprints || [])].slice(-20);
     const out = [],
@@ -3233,15 +3472,21 @@
       }
       const s = domainBag[i % domains.length],
         practice = settings[s],
-        size = practice ? 20 : expanded ? coreRequests[s].length + newRequests[s].length : 10,
-        block = Math.floor(cycle / size),
-        planKey = `${s}|${block}`;
+        alternating = contextual && s === "narrative",
+        contextSlot = alternating && cycle % 2 === 0,
+        slot = alternating ? Math.floor(cycle / 2) : cycle,
+        size = contextSlot ? contextRequests.length : practice ? 20 : expanded ? coreRequests[s].length + newRequests[s].length : 10,
+        block = Math.floor(slot / size),
+        planKey = `${contextSlot ? "context" : s}|${block}`;
       if (!plans.has(planKey))
         plans.set(
           planKey,
-          withSeed(`${key}|plan|${planKey}`, () => (expanded ? expandedSchedule(s, practice) : schedule(s, practice)))
+          withSeed(`${key}|plan|${planKey}`, () => {
+            if (contextSlot) return shuffle(contextRequests).map((request) => [s, request]);
+            return expanded ? expandedSchedule(s, practice) : schedule(s, practice);
+          })
         );
-      const [, opt] = plans.get(planKey)[cycle % size],
+      const [, opt] = plans.get(planKey)[slot % size],
         excluded = new Set(rolling);
       let accepted;
       const attempt = (request, family, budget) => {
@@ -3256,9 +3501,10 @@
         return false;
       };
       if (!attempt(opt, "primary", 128)) {
-        const alternatives = withSeed(`${key}|alternates|${i}`, () =>
-          expanded && !practice ? shuffle([...coreRequests[s], ...newRequests[s]]) : alternateRequests(s, opt)
-        );
+        const alternatives = withSeed(`${key}|alternates|${i}`, () => {
+          if (contextSlot) return shuffle(contextRequests);
+          return expanded && !practice ? shuffle([...coreRequests[s], ...newRequests[s]]) : alternateRequests(s, opt);
+        });
         for (let j = 0; j < alternatives.length && !accepted; j++) attempt(alternatives[j], `alternate-${j}`, 64);
       }
       if (!accepted) throw Error("Fresh visible question capacity exhausted");
@@ -3287,7 +3533,7 @@
     roundKey = null,
     bank = "original",
   } = {}) {
-    if (domains != null || bank === "expanded")
+    if (domains != null || ["expanded", "contextual"].includes(bank))
       return generateSelectedRound({
         domains: domains ?? (section === "mix" ? TOPICS : [section]),
         bank,
@@ -3358,7 +3604,7 @@
     return out;
   }
   function generateQuestion(section, options = {}) {
-    if (options.domains != null || options.bank === "expanded")
+    if (options.domains != null || ["expanded", "contextual"].includes(options.bank))
       return generateRound({ ...options, section, count: 1, offset: options.index ?? 0 })[0];
     if (PRACTICE_SECTIONS.includes(section))
       return generateRound({

@@ -20,7 +20,7 @@
     arithmetic: "Missing numbers · compare products",
     measurement: "Clocks · coins · units",
     geometry: "Area · fences · angles",
-    narrative: "Compare plans · scale recipes",
+    narrative: "Compare plans · use story clues",
     brain: "Patterns · balance puzzles",
     addsub: "Regroup · subtract across zeros",
     findfix: "Find the wrong step · fix it",
@@ -45,7 +45,7 @@
     round = null,
     notice = "",
     seedDraft = "",
-    bankDraft = "expanded",
+    bankDraft = "contextual",
     sessionRecentVisible = [];
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE));
@@ -176,6 +176,8 @@
       notice = "Enter a valid date: YYYYMMDD.";
       return render();
     }
+    const defaultBank = domains.includes("narrative") ? "contextual" : "expanded";
+    const bank = seed && ["original", "expanded"].includes(config.bank) ? config.bank : defaultBank;
     const priorRound = round;
     try {
       const queue = retry || null;
@@ -184,7 +186,7 @@
         config: {
           ...config,
           seed,
-          bank: seed && config.bank === "original" ? "original" : "expanded",
+          bank,
           roundKey: seed ? null : Array.from(crypto.getRandomValues(new Uint32Array(2))).join(":"),
         },
         queue,
@@ -356,8 +358,10 @@
     bankLabel.htmlFor = "question-bank";
     const bank = el("select");
     bank.id = "question-bank";
+    const includesNarrative = prefs.domains.includes("narrative");
+    if (includesNarrative) bank.append(new Option("Current", "contextual"));
     bank.append(new Option("Expanded", "expanded"), new Option("Earlier sets", "original"));
-    bank.value = bankDraft;
+    bank.value = bankDraft === "contextual" && !includesNarrative ? "expanded" : bankDraft;
     bank.addEventListener("change", () => {
       bankDraft = bank.value;
     });
@@ -375,7 +379,10 @@
     seedInput.addEventListener("input", () => {
       seedDraft = seedInput.value;
       bankRow.hidden = !seedDraft.trim();
-      if (bankRow.hidden) bank.value = bankDraft = "expanded";
+      if (bankRow.hidden) {
+        bankDraft = "contextual";
+        bank.value = includesNarrative ? "contextual" : "expanded";
+      }
       notice = "";
       card.querySelector(".notice")?.remove();
     });
@@ -383,7 +390,7 @@
       seedInput,
       button("Random", () => {
         seedDraft = "";
-        bankDraft = "expanded";
+        bankDraft = "contextual";
         notice = "";
         render();
       })
@@ -892,7 +899,12 @@
       el("span", "", TOPICS[round.current.section] || TOPICS[round.config.section])
     );
     if (round.config.seed) {
-      const bankName = round.config.bank === "original" ? " · Earlier sets" : "";
+      const bankName =
+        round.config.bank === "original"
+          ? " · Earlier sets"
+          : round.config.bank === "expanded" && round.config.domains.includes("narrative")
+            ? " · Expanded"
+            : "";
       bar.append(el("span", "seed-badge", round.config.seed + bankName));
     }
     box.append(bar);
