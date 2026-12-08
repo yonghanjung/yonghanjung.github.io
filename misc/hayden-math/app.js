@@ -263,6 +263,7 @@
     const fieldset = el("fieldset", "setup-row");
     fieldset.append(el("legend", "label", title));
     const controls = el("div", "difficulty-grid");
+    controls.style.gridTemplateColumns = "repeat(auto-fit, minmax(min(100%, 9rem), 1fr))";
     for (const [index, [value, name]] of options.entries()) {
       const label = el("label", "division-setting");
       const input = el("input");
