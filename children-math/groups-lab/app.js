@@ -529,16 +529,18 @@
   const nav = document.getElementById("lessonNav");
   const labName = document.getElementById("labName");
   const lesson = new URLSearchParams(location.search).get("lesson");
-  const activity = lesson === "decimals" || lesson === "practice" ? lesson : "division";
+  const activity = ["decimals", "fractions", "practice"].includes(lesson) ? lesson : "division";
+  const titles = { division: "Division Practice", decimals: "Decimal Place Value", fractions: "Fractions", practice: "Groups Lab" };
   const activities = [
     { key: "division", title: "Division", href: "./" },
     { key: "decimals", title: "Decimals", href: "?lesson=decimals" },
+    { key: "fractions", title: "Fractions", href: "?lesson=fractions" },
     { key: "practice", title: "Division quiz", href: "?lesson=practice" },
   ];
   nav.innerHTML = activities
     .map(({ key, title, href }) => `<a href="${href}"${key === activity ? ' aria-current="page"' : ""}>${title}</a>`)
     .join("");
-  labName.textContent = activity === "decimals" ? "Decimal Place Value" : activity === "practice" ? "Groups Lab" : "Division Practice";
+  labName.textContent = titles[activity];
   document.title = `Math by Hayden.J · ${labName.textContent}`;
   if (activity === "practice") {
     document.getElementById("sound").hidden = false;
@@ -558,6 +560,10 @@
     { name: "Build", title: "Build a decimal" },
     { name: "Compare", title: "Which decimal is greater?" },
   ];
+  const fractionChapters = [
+    { name: "Cut and choose", title: "Make a fraction" },
+    { name: "Compare", title: "Match one half" },
+  ];
   const BUILD = [37, 84, 126, 59, 103];
   const COMPARE = [
     [60, 1, 56, 2],
@@ -566,13 +572,17 @@
     [108, 2, 180, 2],
     [45, 2, 42, 2],
   ];
+  const newSteps = () => ({ tensMoved: 0, tensTraded: 0, onesMoved: 0, checked: false });
   const state = {
     chapter: 0,
-    shared: 0,
+    sharing: { counters: 12, groups: 3, moved: 0 },
     packed: 0,
     stretch: 0,
     divided: 84,
-    phases: { 84: 0, 72: 0, 85: 0 },
+    division: { 84: newSteps(), 72: newSteps(), 85: newSteps() },
+    cakePieces: 1,
+    cakeSelected: new Set(),
+    compareCake: new Set(),
     zoom: "whole",
     same: null,
     build: 0,
@@ -581,7 +591,7 @@
     compare: 0,
     comparison: null,
   };
-  const chapters = activity === "decimals" ? decimalChapters : divisionChapters;
+  const chapters = { division: divisionChapters, decimals: decimalChapters, fractions: fractionChapters }[activity];
   const announcer = document.createElement("p");
   announcer.className = "lesson-sr";
   announcer.setAttribute("role", "status");
@@ -609,24 +619,69 @@
       <span class="mini-label">${label}</span><div class="lesson-dots">${dots(count)}</div><strong>${count}</strong>
     </div>`;
   }
+  function shareModel() {
+    const { counters, groups, moved } = state.sharing;
+    return E.equalShare(counters, groups, moved);
+  }
+  function sharingEquation() {
+    return `${state.sharing.counters} ÷ ${state.sharing.groups}`;
+  }
   function share() {
-    const model = E.shareCounters(12, 3, state.shared);
-    return `<p>Put <strong>12 counters</strong> into <strong>3 groups</strong>. Each group must get the same number. How many will be in each?</p>
+    const { counters, groups } = state.sharing;
+    return `<div class="share-inputs">
+        <label>Counters<input id="shareCounters" type="number" inputmode="numeric" min="1" max="48" step="1" required value="${counters}" aria-describedby="shareError"></label>
+        <label>Groups<input id="shareGroups" type="number" inputmode="numeric" min="2" max="8" step="1" required value="${groups}" aria-describedby="shareError"></label>
+      </div>
+      <p class="visual-error" id="shareError" role="status" hidden>Enter 1–48 counters and 2–8 groups.</p>
+      <div id="shareBody">${shareBody()}</div>`;
+  }
+  function shareBody() {
+    const { counters, groups, moved } = state.sharing;
+    const model = shareModel();
+    const remainder = model.remainder ? `, remainder ${model.remainder}` : "";
+    const nextGroup = (moved % groups) + 1;
+    const showRemainder = model.remainder && !model.toShare;
+    return `<p>Share <strong>${counters}</strong> equally among <strong>${groups}</strong> groups. How many will each get?</p>
       <div class="lesson-diagram" aria-label="Share the counters">
-        ${counterTile(model.remaining, "Waiting to share", true)}
+        ${counterTile(model.remaining, showRemainder ? "Left over" : "Waiting to share", true)}
         <div class="counter-groups">${model.counts.map((count, index) => counterTile(count, `Group ${index + 1}`)).join("")}</div>
       </div>
       ${actions(
-        button("Give one counter", "share", { primary: true, disabled: model.remaining === 0 }),
-        button("Give one to each", "share-round", { disabled: model.remaining < 3 }),
-        button("Reset", "reset-share", { disabled: state.shared === 0 })
+        button("Give one counter", "share", { primary: true, disabled: model.toShare === 0 }),
+        button("Give one to each", "share-round", { disabled: model.toShare < groups }),
+        button("Reset", "reset-share", { disabled: moved === 0 })
       )}
       ${
-        model.remaining
-          ? '<p class="teaching-line">Go from one group to the next. Start again at Group 1 after Group 3.</p>'
-          : note("4 in each group", "12 ÷ 3 = 4. The 3 is the number of groups. The quotient, or answer, is 4 counters per group.", "success") +
-            equation("Check: 3 groups × 4 counters = 12.")
+        model.toShare
+          ? `<p class="teaching-line">Give the next counter to Group ${nextGroup}.</p>`
+          : note(
+              `${model.quotient} in each group`,
+              `${sharingEquation()} = ${model.quotient}${remainder}. The quotient is the amount in each group.${
+                showRemainder ? ` ${model.remainder} ${plural(model.remainder, "counter")} left over.` : ""
+              }`,
+              "success"
+            ) + equation(`Check: ${groups} × ${model.quotient}${model.remainder ? ` + ${model.remainder}` : ""} = ${counters}.`)
       }`;
+  }
+  function shareInputs(event) {
+    if (!event.target.matches("#shareCounters, #shareGroups")) return;
+    const counters = document.getElementById("shareCounters");
+    const groups = document.getElementById("shareGroups");
+    const valid = [counters, groups].map((input) => input.validity.valid && /^\d+$/.test(input.value));
+    for (const [index, input] of [counters, groups].entries()) input.setAttribute("aria-invalid", String(!valid[index]));
+    document.getElementById("shareError").hidden = valid.every(Boolean);
+    const body = document.getElementById("shareBody");
+    if (!valid.every(Boolean)) {
+      for (const control of body.querySelectorAll("button")) control.disabled = true;
+      return;
+    }
+    const counterCount = Number(counters.value);
+    const groupCount = Number(groups.value);
+    if (state.sharing.counters !== counterCount || state.sharing.groups !== groupCount) {
+      state.sharing = { counters: counterCount, groups: groupCount, moved: 0 };
+    }
+    document.getElementById("shareEquation").textContent = sharingEquation();
+    body.innerHTML = shareBody();
   }
   function group(total, each, packed, stretch = false) {
     const model = E.packCounters(total, each, packed);
@@ -661,7 +716,7 @@
             ) +
             equation(`Check: ${model.counts.length} groups × ${each} counters = ${total}.`) +
             (!stretch
-              ? "<p class='teaching-line'>The same 12 counters made 3 groups of 4 in Share and 4 groups of 3 here. The question tells you which number to find.</p>"
+              ? "<p class='teaching-line'>With 12 counters, you can make 3 groups of 4 or 4 groups of 3. The question tells you which number to find.</p>"
               : "")
       }`;
   }
@@ -672,77 +727,71 @@
       <span class="mini-label">${label}</span><div class="base-blocks">${tiles || '<span aria-hidden="true">—</span>'}</div>
       <strong>${tens} ${plural(tens, "ten")} · ${ones} ${plural(ones, "one")}</strong></div>`;
   }
-  function divide(total, groups, remainderLesson = false) {
-    const result = E.dividePlaceValue(total, groups);
-    const trade = result.unsharedTens > 0;
-    const shareOnes = trade ? 3 : 2;
-    const end = shareOnes + 1;
-    const phase = state.phases[total];
-    const remainingTens = phase === 0 ? result.tens : phase === 1 && trade ? result.unsharedTens : 0;
-    const remainingOnes = phase < (trade ? 2 : 1) ? result.ones : phase < shareOnes ? result.onesToShare : result.remainder;
-    const perTens = phase >= 1 ? result.tensEach : 0;
-    const perOnes = phase >= shareOnes ? result.onesEach : 0;
-    const trays = Array.from({ length: groups }, (_, index) => labelledBlocks(perTens, perOnes, `Group ${index + 1}`)).join("");
-    const nextLabel =
-      phase === 0 ? "Share the tens" : phase === 1 && trade ? "Trade for ones" : phase < shareOnes ? "Share the ones" : "Check with multiplication";
-    const history = [];
-    if (phase >= 1)
-      history.push(
-        `Share ${result.tens} ${plural(result.tens, "ten")} among ${groups} groups. Each gets ${result.tensEach} ${plural(result.tensEach, "ten")}.` +
-          (trade ? ` ${result.unsharedTens} ${plural(result.unsharedTens, "ten")} left.` : "")
-      );
-    if (trade && phase >= 2)
-      history.push(
-        `Trade ${result.unsharedTens} ${plural(result.unsharedTens, "ten")} for ${result.tradedOnes} ones. The total stays the same. Now there are ${
-          result.tradedOnes
-        } + ${result.ones} = ${result.onesToShare} ones to share.`
-      );
-    if (phase >= shareOnes)
-      history.push(
-        `Share ${result.onesToShare} ones. Each group gets ${result.onesEach} ${plural(result.onesEach, "one")}` +
-          (result.remainder ? `, with ${result.remainder} left over.` : ". None are left over.")
-      );
-    const labels = remainderLesson
+  const divisionGroups = (total) => (total === 72 ? 3 : 4);
+  function divide(total, remainderLesson = false) {
+    const groups = divisionGroups(total);
+    const steps = state.division[total];
+    const model = E.divisionProgress(total, groups, steps);
+    const { tens, ones, waitingTens } = model;
+    const sharingTens = tens.toShare > 0;
+    const trading = !sharingTens && waitingTens > 0;
+    const sharingOnes = !sharingTens && !trading && ones.toShare > 0;
+    const done = !sharingTens && !trading && !sharingOnes;
+    const inProgress = steps.tensMoved + steps.tensTraded + steps.onesMoved > 0;
+    const trays = tens.counts.map((count, index) => labelledBlocks(count, ones.counts[index], `Group ${index + 1}`)).join("");
+    const examples = remainderLesson
       ? ""
       : actions(
           button("84 ÷ 4", "pick-division", { value: 84, pressed: total === 84 }),
           button("72 ÷ 3", "pick-division", { value: 72, pressed: total === 72 })
         );
-    return `${labels}<p>Start with <strong>${result.tens} tens and ${result.ones} ones</strong>. Share them equally among ${groups} groups.</p>
+    const next = sharingTens
+      ? button("Give one ten", "share-ten", { value: total, primary: true })
+      : trading
+        ? button("Trade one ten for 10 ones", "trade-ten", { value: total, primary: true })
+        : sharingOnes
+          ? button("Give one cube", "share-one", { value: total, primary: true })
+          : button("Check with multiplication", "check-division", { value: total, primary: true, disabled: steps.checked });
+    const cue = sharingTens
+      ? `Give the next ten to Group ${(steps.tensMoved % groups) + 1}.`
+      : trading
+        ? `There ${waitingTens === 1 ? "is" : "are"} ${waitingTens} ${plural(waitingTens, "ten")} left. Trade one ten for 10 ones.`
+        : sharingOnes
+          ? `Give the next one to Group ${(steps.onesMoved % groups) + 1}.`
+          : "";
+    const remainder = model.remainder ? `, remainder ${model.remainder}` : "";
+    return `${examples}<p>Share <strong>${model.startingTens} tens and ${model.startingOnes} ones</strong> among ${groups} groups.</p>
       <div class="place-key" aria-label="A long block is one ten. A small block is one one."><i class="ten-block" aria-hidden="true"></i> 1 ten <i class="one-block" aria-hidden="true"></i> 1 one</div>
       <div class="lesson-diagram">
-        ${labelledBlocks(remainingTens, remainingOnes, phase >= shareOnes ? "Left over" : "Waiting to share")}
+        ${labelledBlocks(waitingTens, ones.remaining, done ? "Left over" : "Waiting to share")}
         <div class="place-groups">${trays}</div>
       </div>
       ${actions(
-        button(nextLabel, "divide", { value: total, primary: true, disabled: phase === end }),
-        button("Reset", "reset-division", { value: total, disabled: phase === 0 })
+        next,
+        ...(sharingOnes && ones.toShare >= groups ? [button("Give one to each", "share-ones-round", { value: total })] : []),
+        button("Reset", "reset-division", { value: total, disabled: !inProgress })
       )}
-      ${history.length ? `<ol class="how-steps">${history.map((text) => `<li>${text}</li>`).join("")}</ol>` : ""}
+      ${cue ? `<p class="teaching-line">${cue}</p>` : ""}
       ${
-        phase >= shareOnes
-          ? note(
-              `${result.quotient} in each group`,
-              `Each group has ${result.tensEach} ${plural(result.tensEach, "ten")} and ${result.onesEach} ${plural(result.onesEach, "one")}.` +
-                (result.remainder
-                  ? ` ${result.remainder} whole ${plural(result.remainder, "counter")} ${
-                      result.remainder === 1 ? "is" : "are"
-                    } left. That is the remainder.`
-                  : ""),
-              "success"
-            ) + equation(`${total} ÷ ${groups} = ${result.quotient}${result.remainder ? `, remainder ${result.remainder}` : ""}`)
+        steps.tensTraded
+          ? `<p class="teaching-line">${steps.tensTraded} ${plural(steps.tensTraded, "ten")} became ${
+              steps.tensTraded * 10
+            } ones. The total stayed the same.</p>`
           : ""
       }
       ${
-        phase >= end
-          ? equation(`Check: ${groups} × ${result.quotient}${result.remainder ? ` + ${result.remainder}` : ""} = ${total}.`) +
-            (result.remainder
-              ? `<p class="teaching-line">${result.remainder} is less than ${groups}. There are not enough counters to give one more to every group.</p>`
-              : "")
+        done
+          ? note(
+              `${model.quotient} in each group`,
+              `Each group has ${model.tensEach} ${plural(model.tensEach, "ten")} and ${model.onesEach} ${plural(model.onesEach, "one")}.${
+                model.remainder ? ` ${model.remainder} whole ${plural(model.remainder, "counter")} left over.` : ""
+              }`,
+              "success"
+            ) + equation(`${total} ÷ ${groups} = ${model.quotient}${remainder}`)
           : ""
-      }`;
+      }
+      ${steps.checked ? equation(`Check: ${groups} × ${model.quotient}${model.remainder ? ` + ${model.remainder}` : ""} = ${total}.`) : ""}`;
   }
-
   function decimalGrid(amount, mode, label) {
     const cells = mode === "whole" ? 1 : mode === "tenths" ? 10 : 100;
     const fill = (i) => (mode === "whole" ? amount === 100 : mode === "tenths" ? i * 10 < amount : (i % 10) * 10 + Math.floor(i / 10) < amount);
@@ -868,14 +917,76 @@
       ${actions(button("Try another", "compare-new"))}`;
   }
 
+  function cake(parts, selected, caption, action = "") {
+    const pieces = Array.from({ length: parts }, (_, index) => {
+      const picked = selected.has(index);
+      const { polygon, x, y } = E.cakeSector(parts, index);
+      const className = `cake-slice${picked ? " picked" : ""}`;
+      const style = `${polygon ? `clip-path:${polygon};` : ""}--piece-x:${x}%;--piece-y:${y}%`;
+      const marker = `<span class="slice-marker" aria-hidden="true">${picked ? "✓" : "·"}</span>`;
+      return action
+        ? `<button type="button" class="${className}" style="${style}" aria-label="${
+            parts === 1 ? "Whole cake" : `Piece ${index + 1} of ${parts}`
+          }" aria-pressed="${picked}" data-action="${action}" data-value="${index}">${marker}</button>`
+        : `<span class="${className}" style="${style}" aria-hidden="true">${marker}</span>`;
+    }).join("");
+    return `<figure class="cake-figure"${action ? "" : ` role="img" aria-label="${selected.size} of ${parts} equal pieces selected"`}>
+      <div class="cake-board"${action ? ` role="group" aria-label="${caption}"` : ""}>${pieces}</div><figcaption>${caption}</figcaption>
+    </figure>`;
+  }
+  function fractionReadout(selected, parts) {
+    return `<div class="fraction-readout" aria-label="${selected} out of ${parts}">
+      <strong>${selected}</strong><span><b>Numerator</b> · Pieces chosen</span>
+      <strong>${parts}</strong><span><b>Denominator</b> · Equal pieces in one cake</span>
+    </div>`;
+  }
+  function cutCake() {
+    const pieces = state.cakePieces;
+    const count = state.cakeSelected.size;
+    return `<p>Cut one cake into equal pieces. Tap the pieces you want.</p>
+      <div class="visual-actions cake-cut" role="group" aria-label="Number of equal pieces">
+        ${[1, 2, 3, 4, 6, 8]
+          .map((size) => button(size === 1 ? "Whole" : String(size), "cut-cake", { value: size, pressed: size === pieces }))
+          .join("")}
+      </div>
+      <div class="cake-workspace">
+        ${cake(pieces, state.cakeSelected, pieces === 1 ? "Whole cake" : `${pieces} equal pieces`, "pick-piece")}
+        <div>${fractionReadout(count, pieces)}
+          <p class="teaching-line">${
+            count === pieces
+              ? `${count}/${pieces} is one whole cake.`
+              : count === 0
+                ? "No pieces chosen yet."
+                : `${count} of ${pieces} equal pieces selected.`
+          }</p>
+          ${actions(button("Clear picks", "clear-cake", { disabled: count === 0 }))}
+        </div>
+      </div>`;
+  }
+  const halfCake = new Set([0]);
+  function compareCakes() {
+    const count = state.compareCake.size;
+    return `<p>Both cakes are the same size. Choose as much cake on the right as on the left.</p>
+      <div class="cake-comparison">${cake(2, halfCake, "1/2")}${cake(4, state.compareCake, `${count}/4`, "pick-comparison-piece")}</div>
+      ${
+        count === 2
+          ? note("1/2 = 2/4", "One half covers the same amount as two fourths.", "success")
+          : `<p class="teaching-line">${count ? "Compare the shaded amounts." : "Tap the fourths to match one half."}</p>`
+      }`;
+  }
+
   const renderDivision = [
     share,
     () => group(12, 3, state.packed),
-    () => divide(state.divided, 4 - Number(state.divided === 72)),
-    () => divide(85, 4, true),
+    () => divide(state.divided),
+    () => divide(85, true),
     () => group(96, 12, state.stretch, true),
   ];
-  const renderDecimal = [decimalPoint, sameValue, buildDecimal, compareDecimals];
+  const renderChapters = {
+    division: renderDivision,
+    decimals: [decimalPoint, sameValue, buildDecimal, compareDecimals],
+    fractions: [cutCake, compareCakes],
+  };
 
   function render() {
     const lastChapter = chapters.length - 1;
@@ -888,25 +999,32 @@
       )
       .join("");
     app.innerHTML = `<section class="visual-lesson">
-      <h1>${activity === "decimals" ? "Decimal Place Value" : "Division Practice"}</h1>
+      <h1>${titles[activity]}</h1>
       <nav aria-label="Lesson parts"><ol class="chapter-list">${chapterButtons}</ol></nav>
       <article class="visual-card" aria-labelledby="chapterTitle">
-        <h2 id="chapterTitle" tabindex="-1">${chapters[state.chapter].title}</h2>
-        ${(activity === "decimals" ? renderDecimal : renderDivision)[state.chapter]()}
+        ${
+          activity === "division" && state.chapter === 0
+            ? `<div class="share-heading"><h2 id="chapterTitle" tabindex="-1">${
+                chapters[state.chapter].title
+              }</h2><strong class="share-equation" id="shareEquation" aria-live="polite">${sharingEquation()}</strong></div>`
+            : `<h2 id="chapterTitle" tabindex="-1">${chapters[state.chapter].title}</h2>`
+        }
+        ${renderChapters[activity][state.chapter]()}
         <nav class="lesson-next" aria-label="Next or previous lesson part">
           ${state.chapter > 0 ? button("Previous", "chapter", { value: state.chapter - 1 }) : ""}
           ${
             state.chapter < lastChapter
               ? button("Next", "chapter", { value: state.chapter + 1, primary: true })
-              : activity === "decimals"
-                ? button("Start again", "chapter", { value: 0 })
-                : '<a class="lesson-quiz" href="?lesson=practice">Try the division quiz</a>'
+              : activity === "division"
+                ? '<a class="lesson-quiz" href="?lesson=practice">Try the division quiz</a>'
+                : button(activity === "fractions" ? "Back to cutting" : "Start again", "chapter", { value: 0 })
           }
         </nav>
       </article>
     </section>`;
   }
 
+  app.addEventListener("input", shareInputs);
   app.addEventListener("click", (event) => {
     const control = event.target.closest("button[data-action]");
     if (!control || !app.contains(control)) return;
@@ -918,15 +1036,12 @@
         state.chapter = number;
         break;
       case "share":
-        state.shared = Math.min(12, state.shared + 1);
-        message = `${12 - state.shared} counters left to share.`;
-        break;
       case "share-round":
-        state.shared = Math.min(12, state.shared + 3);
-        message = `${12 - state.shared} counters left to share.`;
+        state.sharing.moved += action === "share" ? 1 : state.sharing.groups;
+        message = `${shareModel().remaining} counters waiting.`;
         break;
       case "reset-share":
-        state.shared = 0;
+        state.sharing.moved = 0;
         break;
       case "pack":
         state.packed = Math.min(4, state.packed + 1);
@@ -945,13 +1060,47 @@
       case "pick-division":
         state.divided = number;
         break;
-      case "divide":
-        state.phases[number]++;
-        message = "Division picture updated.";
+      case "share-ten":
+      case "trade-ten":
+      case "share-one":
+      case "share-ones-round":
+      case "check-division": {
+        const steps = state.division[number];
+        const groups = divisionGroups(number);
+        if (action === "share-ten") steps.tensMoved++;
+        if (action === "trade-ten") steps.tensTraded++;
+        if (action === "share-one") steps.onesMoved++;
+        if (action === "share-ones-round") steps.onesMoved += groups;
+        if (action === "check-division") steps.checked = true;
+        const model = E.divisionProgress(number, groups, steps);
+        message = steps.checked
+          ? `Checked ${groups} groups of ${model.quotient}, plus ${model.remainder} left over, equals ${number}.`
+          : `${model.waitingTens} tens and ${model.ones.remaining} ones waiting.`;
         break;
+      }
       case "reset-division":
-        state.phases[number] = 0;
+        state.division[number] = newSteps();
         break;
+      case "cut-cake":
+        if (state.cakePieces !== number) {
+          state.cakePieces = number;
+          state.cakeSelected.clear();
+        }
+        message = `${state.cakeSelected.size} of ${number} equal pieces selected.`;
+        break;
+      case "clear-cake":
+        state.cakeSelected.clear();
+        message = "No pieces chosen.";
+        break;
+      case "pick-piece":
+      case "pick-comparison-piece": {
+        const pieces = action === "pick-piece" ? state.cakeSelected : state.compareCake;
+        if (pieces.has(number)) pieces.delete(number);
+        else pieces.add(number);
+        message = `${pieces.size} of ${action === "pick-piece" ? state.cakePieces : 4} equal pieces selected.`;
+        if (action === "pick-comparison-piece" && pieces.size === 2) message += " One half equals two fourths.";
+        break;
+      }
       case "zoom":
         state.zoom = value;
         break;
@@ -1000,7 +1149,8 @@
       const replacement = Array.from(app.querySelectorAll("button:not(:disabled)")).find(
         (candidate) => candidate.dataset.action === action && candidate.dataset.value === value
       );
-      (replacement || document.getElementById("chapterTitle")).focus({ preventScroll: true });
+      const nextControl = control.closest(".visual-actions") && app.querySelector(".visual-actions button.primary:not(:disabled)");
+      (replacement || nextControl || document.getElementById("chapterTitle")).focus({ preventScroll: true });
     }
   });
 

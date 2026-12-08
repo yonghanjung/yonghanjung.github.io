@@ -70,6 +70,12 @@ nav_order: 7
   </article>
   <article class="misc-project misc-project--workshop">
     <div class="misc-category">Explore</div>
+    <h2>Fractions</h2>
+    <p>Cut a cake into equal pieces. Choose some to make a fraction.</p>
+    <a class="misc-play" href="{{ '/children-math/groups-lab/' | relative_url }}?lesson=fractions" aria-label="Explore Fractions">Explore</a>
+  </article>
+  <article class="misc-project misc-project--workshop">
+    <div class="misc-category">Explore</div>
     <h2>Two Digit Multiplication</h2>
     <p>Split tens and ones. See each part of a bigger multiplication.</p>
     <a class="misc-play" href="{{ '/children-math/multiplication-lab/' | relative_url }}" aria-label="Explore Two Digit Multiplication">Explore</a>

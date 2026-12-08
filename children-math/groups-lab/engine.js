@@ -151,6 +151,14 @@
       remaining: total - moved,
     };
   }
+  function equalShare(total, groups, moved) {
+    const quotient = Math.floor(total / groups);
+    const remainder = total % groups;
+    const movable = total - remainder;
+    const { counts, remaining } = shareCounters(total, groups, moved);
+    if (moved > movable) throw new RangeError("Keep the remainder out of the groups");
+    return { counts, remaining, quotient, remainder, toShare: movable - moved };
+  }
   function packCounters(total, each, packed) {
     if (![total, each, packed].every(Number.isInteger) || each < 1 || packed < 0 || packed * each > total) {
       throw new RangeError("Invalid grouping model");
@@ -183,6 +191,41 @@
       remainder,
     };
   }
+  function divisionProgress(total, groups, { tensMoved, tensTraded, onesMoved }) {
+    const result = dividePlaceValue(total, groups);
+    const tens = equalShare(result.tens, groups, tensMoved);
+    const ones = equalShare(result.ones + tensTraded * 10, groups, onesMoved);
+    if (
+      tensTraded < 0 ||
+      !Number.isInteger(tensTraded) ||
+      tensTraded > result.unsharedTens ||
+      (tens.toShare && tensTraded) ||
+      ((tens.toShare || tens.remaining > tensTraded) && onesMoved)
+    ) {
+      throw new RangeError("Share tens, trade the extras, then share ones");
+    }
+    return { ...result, startingTens: result.tens, startingOnes: result.ones, tens, ones, waitingTens: tens.remaining - tensTraded };
+  }
+  function cakeSector(parts, index) {
+    if (!Number.isInteger(parts) || parts < 1 || parts > 8 || !Number.isInteger(index) || index < 0 || index >= parts) {
+      throw new RangeError("Use one whole or 2 to 8 equal pieces");
+    }
+    if (parts === 1) return { polygon: "", x: 50, y: 50 };
+    const width = 360 / parts;
+    const start = -90 + width * index;
+    const middle = ((start + width / 2) * Math.PI) / 180;
+    const number = (n) => Math.round(n * 1000) / 1000;
+    const segments = Math.ceil(width / 8);
+    const perimeter = Array.from({ length: segments + 1 }, (_, i) => {
+      const radians = ((start + 0.7 + ((width - 1.4) * i) / segments) * Math.PI) / 180;
+      return `${number(50 + 49.7 * Math.cos(radians))}% ${number(50 + 49.7 * Math.sin(radians))}%`;
+    });
+    return {
+      polygon: `polygon(50% 50%,${perimeter.join(",")})`,
+      x: number(50 + 30 * Math.cos(middle)),
+      y: number(50 + 30 * Math.sin(middle)),
+    };
+  }
   function decimalParts(hundredths) {
     if (!Number.isInteger(hundredths) || hundredths < 0 || hundredths > 199) throw new RangeError("Use 0 to 199 hundredths");
     return {
@@ -208,8 +251,11 @@
     PAIRS,
     key,
     shareCounters,
+    equalShare,
     packCounters,
     dividePlaceValue,
+    divisionProgress,
+    cakeSector,
     decimalParts,
     formatDecimalPlace,
   };

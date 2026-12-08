@@ -875,3 +875,187 @@ p {
     gap: 5px;
   }
 }
+
+.share-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.share-heading h2 {
+  margin-bottom: 0;
+}
+.share-equation {
+  color: var(--teal);
+  font-size: clamp(26px, 5vw, 42px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.share-inputs {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.share-inputs label {
+  display: grid;
+  gap: 4px;
+  color: var(--ink);
+  font-weight: 750;
+  font-size: 13px;
+}
+.share-inputs input {
+  width: 94px;
+  min-height: 44px;
+  padding: 7px 9px;
+  border: 1px solid #8fa79a;
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.share-inputs input:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+.share-inputs input[aria-invalid="true"] {
+  border-color: #9b4026;
+}
+.visual-error {
+  color: #9b4026;
+  font-size: 14px;
+}
+.cake-cut {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(44px, 1fr));
+  gap: 5px;
+  max-width: 385px;
+}
+.cake-cut button {
+  padding-inline: 4px;
+}
+@media (max-width: 365px) {
+  .cake-cut {
+    grid-template-columns: repeat(3, minmax(44px, 1fr));
+  }
+}
+.cake-workspace {
+  display: grid;
+  grid-template-columns: minmax(135px, 250px) minmax(185px, 1fr);
+  align-items: center;
+  gap: 12px clamp(18px, 4vw, 36px);
+}
+.cake-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(7px, 3vw, 24px);
+  max-width: 520px;
+}
+.cake-figure {
+  margin: 0;
+  width: 100%;
+  max-width: 250px;
+  text-align: center;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.cake-figure figcaption {
+  margin-top: 7px;
+}
+.cake-board {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1;
+  width: 100%;
+  border: 3px solid #d8c2ab;
+  padding: 3px;
+  border-radius: 50%;
+  background: #fff9ed;
+}
+.cake-slice {
+  position: absolute;
+  inset: 3px;
+  padding: 0;
+  border: 2px solid #ad733f;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, #eed3a6 0 53%, #dab086 79%, #88552b 100%);
+}
+.cake-slice.picked {
+  background: radial-gradient(circle at center, #c13f5e 0 46%, #a4314c 77%, #7b2140 100%);
+}
+button.cake-slice:active {
+  transform: none;
+}
+button.cake-slice:focus-visible {
+  z-index: 1;
+  outline: none;
+}
+.slice-marker {
+  position: absolute;
+  left: var(--piece-x);
+  top: var(--piece-y);
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  background: #fbf4df;
+  color: #663e21;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+.picked .slice-marker {
+  color: #74243c;
+}
+button.cake-slice:focus-visible .slice-marker {
+  outline: 3px solid #143e41;
+  outline-offset: 2px;
+}
+.fraction-readout {
+  display: grid;
+  grid-template-columns: minmax(38px, auto) 1fr;
+  align-items: center;
+  gap: 3px 10px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.fraction-readout strong {
+  text-align: center;
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+  color: #75213e;
+  line-height: 1.2;
+}
+.fraction-readout strong:first-child {
+  border-bottom: 2px solid #75213e;
+  padding-bottom: 3px;
+}
+@media (max-width: 500px) {
+  .cake-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cake-workspace .cake-figure {
+    max-width: 195px;
+    justify-self: center;
+  }
+  .cake-workspace .visual-actions {
+    margin: 6px 0;
+  }
+}
+@media (max-width: 380px) {
+  .lesson-nav a {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  .share-heading {
+    column-gap: 11px;
+  }
+}
