@@ -4,6 +4,7 @@
   const app = document.getElementById("app");
   const toolbar = document.getElementById("toolbar");
   const STORAGE = "haydenMathLab.v1";
+  const reviewedTypes = E.reviewedTypes();
   const TOPICS = {
     mix: "Mixed topics",
     arithmetic: "Arithmetic Challenge",
@@ -46,6 +47,8 @@
     notice = "",
     seedDraft = "",
     bankDraft = "contextual",
+    reviewedMode = false,
+    reviewedFamilyDraft = "all",
     sessionRecentVisible = [];
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE));
@@ -119,6 +122,7 @@
         findfixOps: round.config.findfixOps,
         roundKey: round.config.roundKey,
         bank: round.config.bank,
+        reviewedFamily: round.config.reviewedFamily,
         baselineFingerprints,
         recentFingerprints,
       });
@@ -177,7 +181,14 @@
       return render();
     }
     const defaultBank = domains.includes("narrative") ? "contextual" : "expanded";
-    const bank = seed && ["original", "expanded"].includes(config.bank) ? config.bank : defaultBank;
+    const bank = config.bank === "reviewed" ? "reviewed" : seed && ["original", "expanded"].includes(config.bank) ? config.bank : defaultBank;
+    if (
+      bank === "reviewed" &&
+      (!reviewedTypes.length || (config.reviewedFamily !== "all" && !reviewedTypes.some((family) => family.typeId === config.reviewedFamily)))
+    ) {
+      notice = "Choose an available reviewed type.";
+      return render();
+    }
     const priorRound = round;
     try {
       const queue = retry || null;
@@ -215,17 +226,7 @@
       render();
     }
   }
-  function home() {
-    toolbar.replaceChildren();
-    if (round && !round.finished)
-      toolbar.append(
-        button("Continue", () => {
-          screen = "play";
-          notice = "";
-          render();
-        })
-      );
-    const card = el("section", "card setup");
+  function topicSetup(card) {
     const topicRow = el("div", "setup-row");
     topicRow.append(el("span", "label", "Topics"));
     const topics = el("div", "topic-grid");
@@ -313,6 +314,46 @@
         card.append(row);
       }
     }
+  }
+  function reviewedSetup(card) {
+    const row = el("div", "setup-row");
+    const label = el("label", "label", "Reviewed Types");
+    label.htmlFor = "reviewed-family";
+    const family = el("select");
+    family.id = "reviewed-family";
+    family.append(new Option("All reviewed types", "all"));
+    for (const item of reviewedTypes) family.append(new Option(item.title, item.typeId));
+    family.value = reviewedFamilyDraft;
+    family.addEventListener("change", () => {
+      reviewedFamilyDraft = family.value;
+    });
+    const control = el("div", "problem-bank");
+    control.append(family);
+    row.append(label, control);
+    card.append(row);
+  }
+  function home() {
+    toolbar.replaceChildren();
+    if (round && !round.finished)
+      toolbar.append(
+        button("Continue", () => {
+          screen = "play";
+          notice = "";
+          render();
+        })
+      );
+    const card = el("section", "card setup");
+    if (reviewedTypes.length)
+      toolbar.append(
+        button(reviewedMode ? "Topics" : "Reviewed Types", () => {
+          reviewedMode = !reviewedMode;
+          notice = "";
+          render();
+          window.scrollTo(0, 0);
+        })
+      );
+    if (reviewedMode) reviewedSetup(card);
+    else topicSetup(card);
     const countRow = el("div", "setup-row");
     countRow.append(el("span", "label", "Questions"));
     const counts = el("div", "count-grid");
@@ -353,7 +394,7 @@
     const seedRow = el("div", "setup-row");
     seedRow.append(el("label", "label", "Date (optional)"));
     const bankRow = el("div", "problem-bank");
-    bankRow.hidden = !seedDraft.trim();
+    bankRow.hidden = reviewedMode || !seedDraft.trim();
     const bankLabel = el("label", "", "Question bank");
     bankLabel.htmlFor = "question-bank";
     const bank = el("select");
@@ -378,8 +419,8 @@
     seedInput.setAttribute("aria-label", "Date YYYYMMDD");
     seedInput.addEventListener("input", () => {
       seedDraft = seedInput.value;
-      bankRow.hidden = !seedDraft.trim();
-      if (bankRow.hidden) {
+      bankRow.hidden = reviewedMode || !seedDraft.trim();
+      if (bankRow.hidden && !reviewedMode) {
         bankDraft = "contextual";
         bank.value = includesNarrative ? "contextual" : "expanded";
       }
@@ -398,7 +439,17 @@
     seedRow.append(seedControls, bankRow);
     card.append(
       seedRow,
-      button("Start", () => start({ ...prefs, seed: seedDraft, bank: bankDraft }), "primary start")
+      button(
+        "Start",
+        () =>
+          start({
+            ...prefs,
+            seed: seedDraft,
+            bank: reviewedMode ? "reviewed" : bankDraft,
+            reviewedFamily: reviewedFamilyDraft,
+          }),
+        "primary start"
+      )
     );
     if (!E) {
       card.lastChild.disabled = true;
@@ -856,7 +907,7 @@
       window.scrollTo(0, 0);
       return;
     }
-    if (!round.first && !isPractice(round.current.section)) return;
+    if (!round.first && !isPractice(round.current.section) && round.config.bank !== "reviewed") return;
     if (round.total !== null && prior + 1 >= round.total) return finish();
     rememberQuestion();
     round.index = prior + 1;
@@ -893,11 +944,12 @@
       button("Finish", finish)
     );
     const box = el("section", "card problem");
+    const fromReview = round.config.bank === "reviewed";
+    const topic = fromReview
+      ? reviewedTypes.find((family) => family.typeId === round.current.typeId).title
+      : TOPICS[round.current.section] || TOPICS[round.config.section];
     const bar = el("div", "round-bar");
-    bar.append(
-      el("span", "counter", round.index + 1 + " / " + (round.total === null ? "∞" : round.total)),
-      el("span", "", TOPICS[round.current.section] || TOPICS[round.config.section])
-    );
+    bar.append(el("span", "counter", round.index + 1 + " / " + (round.total === null ? "∞" : round.total)), el("span", "", topic));
     if (round.config.seed) {
       const bankName =
         round.config.bank === "original"
@@ -982,8 +1034,8 @@
     const navigation = el("div", "question-navigation");
     const back = button("Previous", previous);
     back.disabled = round.index === 0;
-    const forward = button("Next", next, "primary");
-    forward.disabled = !isPractice(round.current.section) && !round.first && !round.visited[round.index + 1];
+    const forward = button(fromReview && !round.first && !round.visited[round.index + 1] ? "Pass" : "Next", next, "primary");
+    forward.disabled = !fromReview && !isPractice(round.current.section) && !round.first && !round.visited[round.index + 1];
     navigation.append(back, forward);
     box.append(navigation);
     app.append(box);
@@ -998,13 +1050,14 @@
     );
     const box = el("section", "card summary"),
       top = el("div", "summary-top");
-    if (!isPractice(round.config.section) && round.config.section !== "selected" && round.answered > 0 && round.correct === round.answered)
-      top.append(el("div", "master", "Master!"));
+    const fromReview = round.config.bank === "reviewed";
+    const seen = round.visited.filter(Boolean).length;
+    const canMaster = fromReview ? seen === round.answered : !isPractice(round.config.section) && round.config.section !== "selected";
+    if (canMaster && round.answered > 0 && round.correct === round.answered) top.append(el("div", "master", "Master!"));
     const score = el("div", "score", round.correct);
     score.append(el("small", "", " / " + round.answered));
     top.append(score, el("p", "summary-subtitle", round.answered ? "First answers" : "No answers yet."));
-    if (isPractice(round.config.section) || round.config.section === "selected") {
-      const seen = round.visited.filter(Boolean).length;
+    if (fromReview || isPractice(round.config.section) || round.config.section === "selected") {
       top.append(el("p", "summary-subtitle", `Answered: ${round.answered} · Skipped: ${Math.max(0, seen - round.answered)}`));
     }
     const actions = el("div", "summary-actions");

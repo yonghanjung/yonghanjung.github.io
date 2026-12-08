@@ -2460,7 +2460,117 @@
       },
     ],
   };
-  const questionProfiles = { ...expandedFamilies, ...contextualFamilies };
+  const HAYDEN_REVIEWED_BANK_SCHEMA = 1;
+  function readReviewedBank() {
+    const empty = { families: [], previewFixture: false };
+    const payload = root.HaydenReviewedBank;
+    if (payload?.schemaVersion !== HAYDEN_REVIEWED_BANK_SCHEMA || !Array.isArray(payload.families)) return empty;
+    const fixture = payload.previewFixture === true;
+    const loopback = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(root.location?.hostname);
+    if (
+      (payload.mode !== undefined && payload.mode !== (fixture ? "verification" : "production")) ||
+      (payload.previewFixture !== undefined && typeof payload.previewFixture !== "boolean") ||
+      (payload.version !== undefined && !/^[a-f0-9]{64}$/.test(payload.version)) ||
+      (fixture && !loopback)
+    )
+      return empty;
+
+    const text = (value, limit) => typeof value === "string" && value.length <= limit && Boolean(value.trim());
+    const fields = new Set();
+    const prompts = new Set();
+    const names = new Set();
+    for (const family of payload.families) {
+      if (
+        !family ||
+        !/^reviewed_[a-z0-9_]{3,60}$/.test(family.typeId) ||
+        names.has(family.typeId) ||
+        !/^[a-f0-9]{64}$/.test(family.reviewedDigest) ||
+        !text(family.title, 100) ||
+        ![...TOPICS, "addsub", "findfix", "decimal"].includes(family.section) ||
+        !["practice", "challenge", "both"].includes(family.level) ||
+        !text(family.source, 80) ||
+        !Array.isArray(family.requiredSkills) ||
+        family.requiredSkills.some((skill) => skill !== "division") ||
+        !Array.isArray(family.variants) ||
+        !int(family.variants.length, 20, 3001)
+      )
+        return empty;
+      names.add(family.typeId);
+      for (const variant of family.variants) {
+        if (
+          !variant ||
+          !text(variant.prompt, 4000) ||
+          !text(variant.hint, 4000) ||
+          !text(variant.explanation, 6000) ||
+          variant.visual !== null ||
+          !variant.answer ||
+          typeof variant.answer !== "object" ||
+          Array.isArray(variant.answer)
+        )
+          return empty;
+        const response = variant.response;
+        const expectedFields = { integer: 1, pair: 2 };
+        if (
+          !response ||
+          !Object.hasOwn(expectedFields, response.kind) ||
+          !Array.isArray(response.fields) ||
+          response.fields.length !== expectedFields[response.kind] ||
+          Object.keys(variant.answer).length !== response.fields.length
+        )
+          return empty;
+        fields.clear();
+        for (const field of response.fields) {
+          if (
+            !field ||
+            !text(field.key, 80) ||
+            fields.has(field.key) ||
+            !text(field.label, 120) ||
+            (field.unit !== undefined && field.unit !== null && !text(field.unit, 70)) ||
+            !int(field.maxDigits, 1, 7) ||
+            !Object.hasOwn(variant.answer, field.key) ||
+            !int(variant.answer[field.key], 0, 10 ** field.maxDigits - 1)
+          )
+            return empty;
+          fields.add(field.key);
+        }
+        const prompt = variant.prompt.trim().replace(/\s+/g, " ");
+        if (prompts.has(prompt)) return empty;
+        prompts.add(prompt);
+      }
+    }
+    return { families: payload.families, previewFixture: fixture };
+  }
+  const reviewedBank = readReviewedBank();
+  const reviewedFamilies = Object.fromEntries(
+    reviewedBank.families.map((family) => [
+      family.typeId,
+      [
+        family.section,
+        () => [rand(0, family.variants.length - 1)],
+        (index) => {
+          const variant = family.variants[index];
+          if (!variant) throw Error("Invalid reviewed variant");
+          return problemTask(variant.prompt, variant.answer, variant.hint, variant.explanation, variant.response, variant.visual);
+        },
+      ],
+    ])
+  );
+  function eligibleReviewedTypes(includeDivision) {
+    return reviewedBank.families.filter((family) => includeDivision === true || !family.requiredSkills.includes("division"));
+  }
+  function reviewedTypes({ includeDivision = false } = {}) {
+    return eligibleReviewedTypes(includeDivision).map(({ typeId, title, section, level, source, requiredSkills, reviewedDigest, variants }) => ({
+      typeId,
+      title,
+      section,
+      level,
+      source,
+      requiredSkills: [...requiredSkills],
+      reviewedDigest,
+      variantCount: variants.length,
+    }));
+  }
+  const questionProfiles = { ...expandedFamilies, ...contextualFamilies, ...reviewedFamilies };
   function makeProfileQuestion(typeId, params = questionProfiles[typeId][1]()) {
     const [section, , solve] = questionProfiles[typeId];
     if (!Array.isArray(params) || params.length !== solve.length || !params.every((n) => int(n, 0, 3000))) throw Error("Invalid problem values");
@@ -3434,6 +3544,7 @@
   }
   const contextRequests = Object.keys(contextualFamilies).map((typeId) => ({ typeId }));
   function generateSelectedRound(options) {
+    if (options.bank === "reviewed") return generateReviewedRound(options);
     const domains = normalizeDomains(options.domains);
     const contextual = options.bank === "contextual" && domains.includes("narrative");
     const expanded = ["expanded", "contextual"].includes(options.bank);
@@ -3517,6 +3628,37 @@
     return out;
   }
 
+  function generateReviewedRound({ seed, count = 10, offset = 0, reviewedFamily = "all", includeDivision = false, roundKey }) {
+    const date = normalizeSeed(seed);
+    if (!int(count, 1, 20) || !Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(offset + count))
+      throw Error("Invalid round count or offset");
+    const eligible = eligibleReviewedTypes(includeDivision);
+    const families = reviewedFamily === "all" ? eligible : eligible.filter((family) => family.typeId === reviewedFamily);
+    if (!families.length) throw Error("No reviewed problems for this setting");
+    const version = "HM6-reviewed-v1";
+    const bankIds = families.map(({ typeId, reviewedDigest }) => [typeId, reviewedDigest]);
+    const key = JSON.stringify([version, date || roundKey || questionId(), bankIds]);
+    const groups = withSeed(`${key}|families`, () => shuffle(families)).map((family) => ({
+      typeId: family.typeId,
+      indexes: withSeed(`${key}|${family.typeId}`, () => shuffle(range(0, family.variants.length - 1))),
+    }));
+    // Interleave the families that still have items. The complete deck is a stable permutation.
+    const deck = [];
+    const longest = Math.max(...groups.map(({ indexes }) => indexes.length));
+    for (let index = 0; index < longest; index++) {
+      for (const { typeId, indexes } of groups) {
+        if (index < indexes.length) deck.push([typeId, indexes[index]]);
+      }
+    }
+    return Array.from({ length: count }, (_, step) => {
+      const absolute = offset + step;
+      const [typeId, index] = deck[absolute % deck.length];
+      const q = withSeed(`${key}|question|${absolute}`, () => makeProfileQuestion(typeId, [index]));
+      q.id = `${key}|${absolute}`;
+      return q;
+    });
+  }
+
   function generateRound({
     section = "mix",
     count = 10,
@@ -3532,7 +3674,9 @@
     findfixOps = null,
     roundKey = null,
     bank = "original",
+    reviewedFamily = "all",
   } = {}) {
+    if (bank === "reviewed") return generateReviewedRound({ seed, count, offset, reviewedFamily, roundKey });
     if (domains != null || ["expanded", "contextual"].includes(bank))
       return generateSelectedRound({
         domains: domains ?? (section === "mix" ? TOPICS : [section]),
@@ -3604,7 +3748,7 @@
     return out;
   }
   function generateQuestion(section, options = {}) {
-    if (options.domains != null || ["expanded", "contextual"].includes(options.bank))
+    if (options.domains != null || ["reviewed", "expanded", "contextual"].includes(options.bank))
       return generateRound({ ...options, section, count: 1, offset: options.index ?? 0 })[0];
     if (PRACTICE_SECTIONS.includes(section))
       return generateRound({
@@ -3625,6 +3769,7 @@
     SELECTABLE_DOMAINS,
     normalizeDomains,
     generateSelectedRound,
+    reviewedTypes,
     NEW_FAMILIES,
     makeCountingQuestion,
     makePracticeQuestion,
