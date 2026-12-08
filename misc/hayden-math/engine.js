@@ -779,7 +779,12 @@
         parsed[f.key] = Number(text);
       }
     }
-    return { valid: true, correct: q.response.fields.every((f) => parsed[f.key] === q.answer[f.key]) };
+    const correct = q.response.fields.every((f) => parsed[f.key] === q.answer[f.key]);
+    if (q.typeId === "challenge_findfix_chain" || (q.section === "findfix" && Object.hasOwn(adaptiveFamilies, q.typeId))) {
+      const parts = q.response.fields.map((f) => ({ label: f.label, correct: parsed[f.key] === q.answer[f.key] }));
+      return { valid: true, correct, parts };
+    }
+    return { valid: true, correct };
   }
   function formatAnswer(q, answer = q.answer) {
     return q.response.fields
@@ -2460,6 +2465,942 @@
       },
     ],
   };
+  const challengeAuditPatterns = [
+    ["+", "−", "×", "+"],
+    ["−", "+", "×", "−"],
+    ["×", "−", "+", "−"],
+    ["+", "−", "×", "+", "−"],
+    ["−", "+", "−", "×", "+"],
+    ["+", "×", "−", "−", "+"],
+    ["−", "+", "×", "−", "+", "−"],
+    ["+", "−", "+", "×", "−", "+"],
+    ["×", "−", "+", "−", "+", "−"],
+  ];
+  const challengeAuditDrifts = [-100, -90, -20, -9, 9, 10, 20, 90, 100];
+  const challengeFamilies = {
+    challenge_findfix_chain: [
+      "findfix",
+      () => {
+        const pattern = rand(0, challengeAuditPatterns.length - 1);
+        return [
+          rand(2100, 2890),
+          pattern,
+          rand(1, challengeAuditPatterns[pattern].length - 2),
+          rand(0, challengeAuditDrifts.length - 1),
+          ...Array.from({ length: 6 }, () => rand(235, 849)),
+        ];
+      },
+      (start, pattern, error, drift, first, second, third, fourth, fifth, sixth) => {
+        const operations = challengeAuditPatterns[pattern];
+        const delta = challengeAuditDrifts[drift];
+        if (!operations || !int(start, 2100, 2890) || !int(error, 1, operations.length - 2) || !delta) throw Error("Invalid worked-chain settings");
+        const inputs = [first, second, third, fourth, fifth, sixth];
+        if (!inputs.every((n) => int(n, 235, 849))) throw Error("Invalid worked-chain operands");
+        const steps = operations.map((op, i) => [op, op === "×" ? 2 + (inputs[i] % 4) : inputs[i]]);
+        const trace = (corrupt) => {
+          let value = start;
+          return steps.map(([op, b], i) => {
+            const a = value;
+            value = arithmeticValue(a, op, b) + (corrupt && i === error ? delta : 0);
+            return { a, op, b, value };
+          });
+        };
+        const lines = trace(true),
+          clean = trace(false);
+        if (!validLines(lines, 99999) || !validLines(clean, 99999)) throw Error("Worked chain outside question range");
+        const wrong = lines.flatMap((row, i) => (arithmeticValue(row.a, row.op, row.b) === row.value ? [] : [i]));
+        if (wrong.length !== 1 || wrong[0] !== error) throw Error("A worked chain must have exactly one first error");
+        const final = clean.at(-1).value;
+        let recovered = final;
+        const backward = [...steps].reverse().map(([op, b]) => {
+          const inverse = { "+": "−", "−": "+", "×": "÷" }[op];
+          recovered = arithmeticValue(recovered, inverse, b);
+          return recovered;
+        });
+        if (recovered !== start) throw Error("Backward check must recover the start");
+        return problemTask(
+          `Start at ${start}. Follow the operations in order. Tap the first wrong line, fix its result, then find the corrected final total.`,
+          { Line: error + 1, Fix: clean[error].value, Final: final },
+          "Check each line using its printed starting number. After you find the first wrong result, carry the corrected number through every remaining operation.",
+          clean.map((row, i) => `${i + 1}. ${lineText(row)}`).join("\n") +
+            `\nCheck backward by undoing each operation from the end: ${[final, ...backward].join(" → ")}. This returns to ${start}.`,
+          {
+            kind: "pair",
+            fields: [
+              wholeField("Line", "First wrong line", undefined, 1),
+              wholeField("Fix", "Corrected line result", undefined, 5),
+              wholeField("Final", "Corrected final total", undefined, 5),
+            ],
+          },
+          { kind: "worked_solution", lines }
+        );
+      },
+    ],
+    challenge_addsub_linked_equations: [
+      "addsub",
+      () => [rand(1130, 2590), rand(1250, 2486), rand(1040, 1675), rand(1030, 1950)],
+      (a, x, y, z) => {
+        const total = a + x;
+        const b = a + z + y;
+        return problemTask(
+          `Find A and B. Use the value of A from the first equation in the second.\nA + ${x} = ${total}\nB − ${y} = A + ${z}`,
+          { A: a, B: b },
+          `Undo the addition of ${x} first. Then find the value on the right side of the second equation.`,
+          `${total} − ${x} = ${a}. Then ${a} + ${z} = ${a + z}, so ${
+            a + z
+          } + ${y} = ${b}. Check in the other direction: ${a} + ${x} = ${total}, and ${b} − ${y} = ${a} + ${z} = ${a + z}.`,
+          pairResponse(wholeField("A", "A", undefined, 4), wholeField("B", "B", undefined, 4))
+        );
+      },
+    ],
+    challenge_addsub_reverse_chain: [
+      "addsub",
+      () => [rand(1725, 2985), rand(1120, 2165), rand(1040, 1675), rand(970, 1530)],
+      (start, plus, minus, last) => {
+        const middle = start + plus - minus;
+        const total = middle + last;
+        return problemTask(
+          `Find two missing numbers. Start at A. Add ${plus}, then subtract ${minus} to reach B. Next add ${last} to B to reach ${total}. What are A and B?`,
+          { A: start, B: middle },
+          "Work from the end toward the start. Undo the last addition to find B, then undo the first two changes in reverse order.",
+          `${total} − ${last} = ${middle} for B. Undo subtracting ${minus}, then undo adding ${plus}: ${middle} + ${minus} − ${plus} = ${start} for A. Forward check: ${start} + ${plus} − ${minus} = ${middle}; ${middle} + ${last} = ${total}.`,
+          pairResponse(wholeField("A", "Starting number A", undefined, 4), wholeField("B", "Middle number B", undefined, 4))
+        );
+      },
+    ],
+    challenge_addsub_three_families: [
+      "addsub",
+      () => [rand(1210, 2480), rand(2080, 2980), rand(1120, 2050), rand(820, 1275)],
+      (a, b, remaining, change) => {
+        const total = a + remaining;
+        const sum = a + b;
+        const c = b - change;
+        return problemTask(
+          `Find A, B and C. Each blank keeps the same value wherever its letter appears.\n${total} − A = ${remaining}\nA + B = ${sum}\nC + ${change} = B`,
+          { A: a, B: b, C: c },
+          "Use the equation with only one unknown first. Carry that value into the next fact family.",
+          `${total} − ${remaining} = ${a} for A. ${sum} − ${a} = ${b} for B. ${b} − ${change} = ${c} for C. Check with the linked facts: ${a} + ${remaining} = ${total}, ${a} + ${b} = ${sum}, and ${c} + ${change} = ${b}.`,
+          { kind: "pair", fields: [wholeField("A", "A", undefined, 4), wholeField("B", "B", undefined, 4), wholeField("C", "C", undefined, 4)] }
+        );
+      },
+    ],
+    challenge_arithmetic_products: [
+      "arithmetic",
+      () => [rand(38, 64), rand(24, 47), rand(14, 23), rand(24, 36), rand(27, 79)],
+      (a, b, c, d, extra) => {
+        const left = a * b;
+        const right = c * d + extra;
+        const total = left - right;
+        return problemTask(
+          `Solve ${a} × ${b} − (${c} × ${d} + ${extra}). Find the value inside the parentheses, then the whole expression.`,
+          { inside: right, final: total },
+          "Complete the parentheses first, doing their multiplication before their addition. Then subtract the whole group from the other product.",
+          `${c} × ${d} = ${
+            c * d
+          }; adding ${extra} gives ${right}. ${a} × ${b} = ${left}. ${left} − ${right} = ${total}. Check: ${total} + ${right} = ${left}.`,
+          pairResponse(wholeField("inside", "Inside parentheses", undefined, 4), wholeField("final", "Final difference", undefined, 4))
+        );
+      },
+    ],
+    challenge_arithmetic_reverse_total: [
+      "arithmetic",
+      () => [rand(19, 47), rand(4, 9), rand(34, 145), rand(17, 72)],
+      (start, factor, extra, loss) => {
+        const product = start * factor;
+        const total = product + extra - loss;
+        return problemTask(
+          `Fill both blanks.\nA × ${factor} = B\nB + ${extra} − ${loss} = ${total}`,
+          { A: start, B: product },
+          "Begin with the final total. Undo the subtraction and addition before undoing the multiplication.",
+          `${total} + ${loss} − ${extra} = ${product} for B. Then ${product} ÷ ${factor} = ${start} for A. Check forward: ${start} × ${factor} + ${extra} − ${loss} = ${total}.`,
+          pairResponse(wholeField("A", "A"), wholeField("B", "B"))
+        );
+      },
+    ],
+    challenge_arithmetic_exact_quotient: [
+      "arithmetic",
+      () => [rand(28, 88), rand(3, 9), rand(11, 87), rand(12, 44), rand(2, 6)],
+      (quotient, divisor, extra, a, b) => {
+        const before = quotient * divisor + extra;
+        const total = quotient + a * b;
+        return problemTask(
+          `Solve (${before} − ${extra}) ÷ ${divisor} + (${a} × ${b}). Find the quotient and the final total.`,
+          { quotient, final: total },
+          "Do the work inside each pair of parentheses, then divide and add.",
+          `${before} − ${extra} = ${quotient * divisor}. The quotient is ${quotient}, because ${quotient} × ${divisor} = ${
+            quotient * divisor
+          }. The other part is ${a * b}. Add ${quotient} + ${a * b} to get ${total}.`,
+          pairResponse(wholeField("quotient", "Quotient"), wholeField("final", "Final total"))
+        );
+      },
+    ],
+    challenge_arithmetic_adjusted_product: [
+      "arithmetic",
+      () => [rand(3, 8), rand(3, 8), rand(16, 29), rand(2, 10), rand(12, 30)],
+      (unit, groups, each, removed, extra) => {
+        const size = unit * groups;
+        const take = unit * removed;
+        const quotient = groups * each - removed;
+        const total = quotient - extra;
+        return problemTask(
+          `Solve (${size} × ${each} − ${take}) ÷ ${unit} − ${extra}. Find the quotient before the last subtraction and the final result.`,
+          { quotient, final: total },
+          "Keep the product and the first subtraction inside the same parentheses. Divide their whole result before subtracting again.",
+          `${size} × ${each} − ${take} = ${
+            quotient * unit
+          }. Divide by ${unit} to get ${quotient}, then subtract ${extra} to get ${total}. Check the quotient: ${quotient} × ${unit} = ${
+            quotient * unit
+          }.`,
+          pairResponse(wholeField("quotient", "Quotient"), wholeField("final", "Final result"))
+        );
+      },
+    ],
+    challenge_counting_zeros: [
+      "arithmetic",
+      () => {
+        const thousands = rand(0, 1) === 0 ? rand(2, 9) : rand(10, 98);
+        const kind = rand(0, 3);
+        const ones = kind === 0 ? 0 : kind === 2 ? rand(0, 9) : rand(1, 9);
+        const bands = [
+          [1, 9],
+          [10, 29],
+          [30, 59],
+          [60, 99],
+        ];
+        const [low, high] = bands[kind];
+        return [thousands, ones, rand(low, high)];
+      },
+      (thousands, ones, take) => {
+        if (!int(thousands, 2, 98) || !int(ones, 0, 9) || !int(take, 1, 99) || take <= ones) throw Error("Counting Sense must cross zeros");
+        const base = thousands * 1000 + ones;
+        const work = (take < 10 ? 1000 : 100) + ones;
+        const keep = base - work;
+        const trade = take < 10 ? 990 : 0;
+        const remaining = work - take;
+        const total = keep + remaining;
+        return problemTask(
+          `${base} − ${take} = ?`,
+          resultValue(total),
+          `Keep ${keep}. Regroup ${work}, then subtract ${take} from that part.`,
+          `${base} = ${keep} + ${work}. ${work} − ${take} = ${remaining}; adding the kept part gives ${total}. Check by addition: ${total} + ${take} = ${base}.`,
+          wholeResponse("Your answer", undefined, 5),
+          { kind: "large_split", base, take, keep, work, trade }
+        );
+      },
+    ],
+  };
+  // The active curriculum declares shape, level, teaching source and prerequisites independently of display wording.
+  const teaching = (section, level, title, source, sample, solve, requiredSkills = []) => ({
+    section,
+    level,
+    title,
+    source,
+    sample,
+    solve,
+    requiredSkills,
+  });
+  const cityTime = (minutes) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
+  const compare = (a, b, labels) => (a > b ? labels[0] : b > a ? labels[1] : "Same");
+  const twoWhole = (a, b, labelA, labelB, unitA, unitB, digits = 4) =>
+    pairResponse(wholeField(a, labelA, unitA, digits), wholeField(b, labelB, unitB, digits));
+  function auditWithPropagation(start, steps, at, shift) {
+    const run = (broken) => {
+      let value = start;
+      return steps.map(([op, b], i) => {
+        const a = value;
+        value = arithmeticValue(a, op, b) + (broken && i === at ? shift : 0);
+        return { a, op, b, value };
+      });
+    };
+    const lines = run(true),
+      fixed = run(false);
+    if (!validLines(lines, 99999) || !validLines(fixed, 99999)) throw Error("Audit sequence outside range");
+    const localErrors = lines.flatMap((row, i) => (arithmeticValue(row.a, row.op, row.b) !== row.value ? [i] : []));
+    if (localErrors.length !== 1 || localErrors[0] !== at) throw Error("Audit requires one local error");
+    const corrected = fixed.at(-1).value;
+    const multiplier = steps.slice(at + 1).reduce((scale, [op, b]) => (op === "×" ? scale * b : scale), 1);
+    const propagated = shift * multiplier;
+    if (corrected + propagated !== lines.at(-1).value) throw Error("Independent propagation check failed");
+    const remove = propagated > 0 ? "subtract" : "add";
+    return problemTask(
+      `Start at ${start}. Tap the first wrong line. Fix it and find the corrected final total.`,
+      { Line: at + 1, Fix: fixed[at].value, Final: corrected },
+      "Check each printed calculation in order. When you fix the first error, carry the new result forward.",
+      fixed.map((row, i) => `${i + 1}. ${lineText(row)}`).join("\n") +
+        `\nCheck the difference: the wrong line is ${Math.abs(shift)} ${
+          shift > 0 ? "too high" : "too low"
+        }. Later additions and subtractions preserve that difference${
+          multiplier > 1 ? `, and multiplication scales it to ${Math.abs(propagated)}` : ""
+        }. To fix the printed total ${lines.at(-1).value}, ${remove} ${Math.abs(propagated)}: ${corrected}.`,
+      {
+        kind: "pair",
+        fields: [
+          wholeField("Line", "First wrong line", undefined, 1),
+          wholeField("Fix", "Corrected line result", undefined, 5),
+          wholeField("Final", "Corrected final total", undefined, 5),
+        ],
+      },
+      { kind: "worked_solution", lines }
+    );
+  }
+  const adaptiveFamilies = {
+    adaptive_arithmetic_near_ten: teaching(
+      "arithmetic",
+      "practice",
+      "Multiply near a ten",
+      "math-for-love",
+      () => [rand(2, 5), rand(1, 3), rand(4, 8), rand(13, 39)],
+      (tens, below, groups, extra) => {
+        const round = tens * 10,
+          each = round - below,
+          product = each * groups,
+          total = product + extra;
+        return problemTask(
+          `Find ${each} × ${groups}, then add ${extra}. Give the product and the final total.`,
+          { product, total },
+          `Start with ${round} × ${groups}. Remove the extra amount from each group.`,
+          `${round} × ${groups} = ${round * groups}. Take away ${below} × ${groups} = ${
+            below * groups
+          } to get ${product}. Then ${product} + ${extra} = ${total}.`,
+          twoWhole("product", "total", "Product", "Final total")
+        );
+      }
+    ),
+    adaptive_arithmetic_combined_packages: teaching(
+      "arithmetic",
+      "practice",
+      "Compare two multi-step totals",
+      "nrich",
+      () => [rand(14, 25), rand(3, 6), rand(13, 22), rand(21, 33), rand(2, 4)],
+      (a, b, lost, c, d) => {
+        const x = a * b - lost,
+          y = c * d;
+        return problemTask(
+          `Compare A and B.\nA = ${a} × ${b} − ${lost}\nB = ${c} × ${d}\nHow far apart are the two results?`,
+          resultValue(Math.abs(x - y)),
+          "Find both results. Subtract the smaller from the larger.",
+          `A is ${x}. B is ${y}. Their difference is ${Math.max(x, y)} − ${Math.min(x, y)} = ${Math.abs(x - y)}.`,
+          wholeResponse("Difference")
+        );
+      }
+    ),
+    adaptive_arithmetic_nested: teaching(
+      "arithmetic",
+      "challenge",
+      "Track an inner subtotal and an outer adjustment",
+      "hwangso",
+      () => [rand(34, 56), rand(6, 9), rand(19, 29), rand(3, 5), rand(14, 35), rand(2, 4)],
+      (a, b, c, d, extra, scale) => {
+        const inner = c * d + extra,
+          difference = a * b - inner,
+          total = difference * scale;
+        return problemTask(
+          `Solve [${a} × ${b} − (${c} × ${d} + ${extra})] × ${scale}. Give the value inside the square brackets and the final product.`,
+          { difference, total },
+          "Do the parentheses first, then finish the square brackets. Multiply by the outside number last.",
+          `The parentheses give ${inner}. ${a * b} − ${inner} = ${difference}. Multiply the bracket value by ${scale} to get ${total}.`,
+          twoWhole("difference", "total", "Square brackets", "Final product")
+        );
+      }
+    ),
+    adaptive_arithmetic_equal_shares: teaching(
+      "arithmetic",
+      "both",
+      "Adjust a total then share equally",
+      "im",
+      () => [rand(12, 33), rand(4, 8), rand(13, 27), rand(2, 5)],
+      (each, groups, extra, deduct) => {
+        const start = each * groups + extra,
+          after = each - deduct;
+        return problemTask(
+          `There are ${start} tiles. Set aside ${extra}. Share the rest among ${groups} trays. Then take away ${deduct} tiles from each tray. How many tiles remain on one tray?`,
+          resultValue(after),
+          "Set aside the extra pieces before sharing. Subtract from one tray after finding its share.",
+          `${start} − ${extra} = ${each * groups}. ${each * groups} ÷ ${groups} = ${each} on each tray. ${each} − ${deduct} = ${after}.`,
+          wholeResponse("Tiles on one tray")
+        );
+      },
+      ["division"]
+    ),
+    adaptive_addsub_linked_parts: teaching(
+      "addsub",
+      "practice",
+      "Connect two addition–subtraction families",
+      "im",
+      () => [rand(185, 459), rand(176, 390), rand(132, 347)],
+      (a, x, y) => {
+        const sum = a + x,
+          b = sum - y;
+        return problemTask(
+          `Find A and B.\nA + ${x} = ${sum}\n${sum} − B = ${y}`,
+          { A: a, B: b },
+          "The two equations share a total. Find each missing part from its known part.",
+          `${sum} − ${x} = ${a}, so A is ${a}. ${sum} − ${y} = ${b}, so B is ${b}. Check: ${a} + ${x} = ${sum} and ${b} + ${y} = ${sum}.`,
+          twoWhole("A", "B", "A", "B")
+        );
+      }
+    ),
+    adaptive_addsub_same_compensation: teaching(
+      "addsub",
+      "practice",
+      "Keep a sum constant while moving an amount",
+      "open-middle",
+      () => [rand(286, 638), rand(189, 359), rand(23, 108)],
+      (a, b, move) => {
+        const left = a + move,
+          right = b - move,
+          total = a + b;
+        return problemTask(
+          `Fill in B and T.\n${a} + ${b} = T\n${left} + B = T\nThe total T stays the same.`,
+          { B: right, T: total },
+          "The first addend increased. The second addend must change by the same amount in the other direction.",
+          `${left} − ${a} = ${move}. Subtract ${move} from ${b} to get ${right}. Either pair adds to ${total}.`,
+          twoWhole("B", "T", "B", "Total T")
+        );
+      }
+    ),
+    adaptive_addsub_linked_differences: teaching(
+      "addsub",
+      "challenge",
+      "Derive linked differences from two known totals",
+      "open-middle",
+      () => [rand(1250, 2350), rand(1175, 2160), rand(1020, 1805), rand(215, 685)],
+      (a, b, c, shift) => {
+        const left = a + b,
+          right = b + c,
+          adjusted = right - shift;
+        return problemTask(
+          `Find B and C.\n${a} + B = ${left}\nB + C − ${shift} = ${adjusted}`,
+          { B: b, C: c },
+          "Solve the equation with one blank first. Then restore the amount that was taken from the second total.",
+          `${left} − ${a} = ${b}. ${adjusted} + ${shift} = ${right}, and ${right} − ${b} = ${c}. Check ${b} + ${c} − ${shift} = ${adjusted}.`,
+          twoWhole("B", "C", "B", "C")
+        );
+      }
+    ),
+    adaptive_addsub_diff_of_sums: teaching(
+      "addsub",
+      "challenge",
+      "Compare two totals after a transfer",
+      "nrich",
+      () => [rand(1335, 2310), rand(1165, 1760), rand(1220, 2130), rand(1150, 2360), rand(225, 575)],
+      (a, b, c, d, move) => {
+        const from = a + b - move,
+          to = c + d + move;
+        return problemTask(
+          `Two totals are ${a} + ${b} and ${c} + ${d}. Move ${move} from the first total to the second. Find the first new total and the difference between the two new totals.`,
+          { first: from, difference: Math.abs(from - to) },
+          "Subtract the transfer from one total and add it to the other before comparing them.",
+          `The first becomes ${from}. The second becomes ${to}. They differ by ${Math.abs(from - to)}. Check that their combined total stays ${
+            a + b + c + d
+          }.`,
+          twoWhole("first", "difference", "First new total", "Difference")
+        );
+      }
+    ),
+    adaptive_findfix_running_practice: teaching(
+      "findfix",
+      "practice",
+      "Find a local error and trace the repair",
+      "im",
+      () => [rand(135, 268), rand(76, 148), rand(38, 82), rand(2, 4), rand(25, 83), rand(1, 2), rand(0, 1)],
+      (start, a, b, k, c, at, d) =>
+        auditWithPropagation(
+          start,
+          [
+            ["+", a],
+            ["−", b],
+            ["×", k],
+            ["+", c],
+          ],
+          at,
+          d === 0 ? -9 : 10
+        )
+    ),
+    adaptive_findfix_running_challenge: teaching(
+      "findfix",
+      "challenge",
+      "Track the first error through six mixed steps",
+      "hwangso",
+      () => [rand(1150, 2340), rand(520, 974), rand(297, 539), rand(2, 4), rand(148, 497), rand(125, 278), rand(63, 137), rand(1, 4), rand(0, 2)],
+      (start, a, b, k, c, d, e, at, drift) =>
+        auditWithPropagation(
+          start,
+          [
+            ["+", a],
+            ["−", b],
+            ["×", k],
+            ["−", c],
+            ["+", d],
+            ["−", e],
+          ],
+          at,
+          [-100, -20, 90][drift]
+        )
+    ),
+    adaptive_findfix_place_value: teaching(
+      "findfix",
+      "both",
+      "Audit the tens and ones in a product",
+      "im",
+      () => [rand(2, 6), rand(3, 9), rand(3, 8), rand(0, 1), rand(12, 24)],
+      (tens, ones, k, variant, extra) => {
+        const a = tens * 10,
+          x = a * k,
+          y = ones * k,
+          total = x + y + extra;
+        const error = variant === 0 ? 0 : 1,
+          wrong = (error === 0 ? x : y) + k;
+        const u = error === 0 ? wrong : x,
+          v = error === 1 ? wrong : y;
+        const numbers = [
+          { a, op: "×", b: k, value: u },
+          { a: ones, op: "×", b: k, value: v },
+          { a: u, op: "+", b: v, value: u + v },
+          { a: u + v, op: "+", b: extra, value: u + v + extra },
+        ];
+        return problemTask(
+          `The work splits ${
+            a + ones
+          } into ${a} and ${ones}. It adds ${extra} to the product. Tap the first wrong line, fix it, and give the corrected final total.`,
+          { Line: error + 1, Fix: error === 0 ? x : y, Final: total },
+          "Check each smaller product. Combine the tens and ones before adding the extra amount.",
+          `${a} × ${k} = ${x}. ${ones} × ${k} = ${y}. Together they make ${
+            x + y
+          }. Add ${extra} to get ${total}. Check: the fixed total is ${k} less than the printed ${u + v + extra}.`,
+          {
+            kind: "pair",
+            fields: [
+              wholeField("Line", "First wrong line", undefined, 1),
+              wholeField("Fix", "Corrected line result", undefined, 4),
+              wholeField("Final", "Corrected final total", undefined, 4),
+            ],
+          },
+          { kind: "worked_solution", lines: numbers }
+        );
+      }
+    ),
+    adaptive_findfix_exact_sharing: teaching(
+      "findfix",
+      "both",
+      "Check a quotient and carry the correction forward",
+      "im",
+      () => [rand(3, 8), rand(3, 9), rand(2, 8), rand(4, 8), rand(2, 9)],
+      (quotient, divisor, join, multiplier, remove) =>
+        auditWithPropagation(
+          quotient * divisor - join,
+          [
+            ["+", join],
+            ["÷", divisor],
+            ["×", multiplier],
+            ["−", remove],
+          ],
+          1,
+          1
+        ),
+      ["division"]
+    ),
+    adaptive_measurement_timeline: teaching(
+      "measurement",
+      "practice",
+      "Combine elapsed times across an hour",
+      "mlc",
+      () => [rand(8, 11) * 60 + rand(42, 57), rand(14, 23), rand(5, 12), rand(11, 27)],
+      (start, first, breakTime, last) => {
+        const elapsed = first + breakTime + last,
+          end = start + elapsed;
+        return problemTask(
+          `A workshop starts at ${cityTime(
+            start
+          )}. It has ${first} minutes of building, a ${breakTime}-minute break, then ${last} minutes of testing. How many minutes pass by the end, including the break?`,
+          resultValue(elapsed),
+          "Count both activities and the break as part of elapsed time.",
+          `${first} + ${breakTime} + ${last} = ${elapsed} minutes. From ${cityTime(start)}, the end time is ${cityTime(end)}.`,
+          wholeResponse("Elapsed time", "min")
+        );
+      }
+    ),
+    adaptive_measurement_gap: teaching(
+      "measurement",
+      "practice",
+      "Find a missing length on a ruler",
+      "mlc",
+      () => [rand(3, 12), rand(10, 21), rand(15, 22), rand(23, 39)],
+      (start, a, gap, b) => {
+        const firstEnd = start + a,
+          secondStart = firstEnd + gap,
+          end = secondStart + b;
+        return problemTask(
+          `One ribbon runs from the ${start} cm mark to the ${firstEnd} cm mark. A second ribbon runs from ${secondStart} cm to ${end} cm. Find the length of the gap, then the total length of ribbon.`,
+          { gap, total: a + b },
+          "Subtract the near edges for the gap. The total ribbon length leaves the gap out.",
+          `${secondStart} − ${firstEnd} = ${gap} cm. The ribbons measure ${a} cm and ${b} cm. Their total is ${a + b} cm.`,
+          twoWhole("gap", "total", "Gap", "Ribbon total", "cm", "cm")
+        );
+      }
+    ),
+    adaptive_measurement_coin_spend: teaching(
+      "measurement",
+      "practice",
+      "Count coins then compare change",
+      "mlc",
+      () => [rand(3, 6), rand(4, 7), rand(2, 7), rand(24, 49), rand(12, 23)],
+      (quarters, dimes, nickels, first, second) => {
+        const total = 25 * quarters + 10 * dimes + 5 * nickels,
+          left = total - first - second;
+        return problemTask(
+          `You have ${quarters} quarters, ${dimes} dimes and ${nickels} nickels. You spend ${first}¢, then ${second}¢. How many cents did you have first, and how many are left?`,
+          { total, left },
+          "Find the coin value first. Subtract both purchases.",
+          `${quarters} × 25 + ${dimes} × 10 + ${nickels} × 5 = ${total} cents. ${total} − ${first} − ${second} = ${left} cents.`,
+          twoWhole("total", "left", "Starting amount", "Amount left", "¢", "¢")
+        );
+      }
+    ),
+    adaptive_measurement_fill_and_check: teaching(
+      "measurement",
+      "challenge",
+      "Track two volumes against a marked capacity",
+      "nrich",
+      () => [rand(114, 189), rand(3, 6), rand(100, 244), rand(22, 88)],
+      (ml, bottles, extra, headroom) => {
+        const total = ml * bottles + extra,
+          cap = total + headroom;
+        return problemTask(
+          `A jug holds ${cap} mL. Pour in ${bottles} bottles of ${ml} mL each, then add ${extra} mL. How much is in the jug, and how much room is left?`,
+          { total, headroom },
+          "Find the total poured. Subtract it from the jug capacity.",
+          `${bottles} × ${ml} + ${extra} = ${total} mL. ${cap} − ${total} = ${headroom} mL. Check: the amount and room add to ${cap} mL.`,
+          twoWhole("total", "headroom", "Water", "Room left", "mL", "mL")
+        );
+      }
+    ),
+    adaptive_geometry_joined: teaching(
+      "geometry",
+      "practice",
+      "Account for a shared side",
+      "im",
+      () => [rand(3, 7), rand(5, 9), rand(3, 7)],
+      (a, b, h) => {
+        const boundary = 2 * (a + b + h),
+          area = (a + b) * h;
+        return problemTask(
+          `A ${a}-by-${h} rectangle and a ${b}-by-${h} rectangle are joined along a side of length ${h}. The result is one large rectangle. Find the outer perimeter and area.`,
+          { boundary, area },
+          "The shared side is inside. Use the length and width of the larger rectangle.",
+          `The large rectangle is ${a + b} by ${h}. The outer perimeter is ${boundary}, and the area is ${area}.`,
+          twoWhole("boundary", "area", "Perimeter", "Area", "units", "square units")
+        );
+      }
+    ),
+    adaptive_geometry_wall_gap: teaching(
+      "geometry",
+      "practice",
+      "Exclude a gate from the fence length",
+      "im",
+      () => [rand(9, 18), rand(4, 8), rand(2, 4)],
+      (width, height, gate) => {
+        const perimeter = 2 * (width + height),
+          fence = perimeter - gate;
+        return problemTask(
+          `A garden is ${width} m long and ${height} m wide. A ${gate} m gate replaces part of one side. How long is the whole boundary, and how much fencing is needed?`,
+          { perimeter, fence },
+          "The gate is part of the boundary but does not need fencing.",
+          `The boundary is ${width} + ${height} + ${width} + ${height} = ${perimeter} m. Take off the ${gate} m gate to get ${fence} m of fencing.`,
+          twoWhole("perimeter", "fence", "Boundary", "Fencing", "m", "m")
+        );
+      }
+    ),
+    adaptive_geometry_notch: teaching(
+      "geometry",
+      "challenge",
+      "Trace how a notch changes outside edges",
+      "nrich",
+      () => [rand(11, 19), rand(7, 13), rand(3, 6), rand(2, 5)],
+      (width, height, notch, deep) => {
+        const area = width * height - notch * deep,
+          perimeter = 2 * (width + height + deep);
+        return problemTask(
+          `Cut a notch ${notch} cm wide and ${deep} cm deep from the middle of one long edge of a ${width} cm by ${height} cm rectangle. Find its new area and perimeter.`,
+          { area, perimeter },
+          "Take away the area of the cutout. Trace the boundary: the inside edge of the notch replaces an equal length on the old edge, and two short sides are added.",
+          `Area: ${width * height} − ${notch * deep} = ${area} square cm. The perimeter grows by ${deep} + ${deep}, so it is ${
+            2 * (width + height)
+          } + ${2 * deep} = ${perimeter} cm.`,
+          twoWhole("area", "perimeter", "Area", "Perimeter", "square cm", "cm")
+        );
+      }
+    ),
+    adaptive_geometry_turn_path: teaching(
+      "geometry",
+      "both",
+      "Follow and undo quarter turns",
+      "kangaroo",
+      () => [rand(0, 3), rand(1, 2), rand(1, 3), rand(1, 3)],
+      (id, first, left, last) => {
+        const compass = ["North", "East", "South", "West"],
+          at = (id + first - left + last + 4) % 4;
+        return problemTask(
+          `You face ${compass[id]}. Turn right ${first} quarter turn${first > 1 ? "s" : ""}, left ${left} quarter turn${
+            left > 1 ? "s" : ""
+          }, then right ${last} quarter turn${last > 1 ? "s" : ""}. Which way do you face?`,
+          resultValue(compass[at]),
+          "Draw the four directions. Every quarter turn moves one direction.",
+          `The right turns add to ${first + last} and the left turns undo ${left}. Following those moves from ${compass[id]} lands at ${
+            compass[at]
+          }.`,
+          choiceResponse("Final direction", compass)
+        );
+      }
+    ),
+    adaptive_narrative_refund: teaching(
+      "narrative",
+      "practice",
+      "Separate a refundable deposit from the amount paid",
+      "hwangso",
+      () => [rand(11, 26), rand(5, 12), rand(3, 6), rand(2, 8)],
+      (deposit, rate, uses, fee) => {
+        const upfront = deposit + rate * uses + fee,
+          final = rate * uses + fee;
+        return problemTask(
+          `At a skating rink, a group pays a refundable deposit of $${deposit}, $${rate} for each of ${uses} tickets, and one $${fee} booking fee. All payments are made together. The deposit is returned in full at the end. How much is paid at first, and how much is spent after the refund?`,
+          { upfront, final },
+          "Build the first payment from the three charges. Then take back only the refunded deposit.",
+          `Tickets cost $${rate * uses}. The first payment is $${deposit} + $${
+            rate * uses
+          } + $${fee} = $${upfront}. Subtract the returned $${deposit} to get $${final}.`,
+          twoWhole("upfront", "final", "First payment", "Amount spent", "dollars", "dollars")
+        );
+      }
+    ),
+    adaptive_narrative_match: teaching(
+      "narrative",
+      "challenge",
+      "Apply a matching offer to eligible donations only",
+      "hwangso",
+      () => [rand(105, 210), rand(27, 64), rand(18, 59), rand(2, 4)],
+      (total, excluded, newGifts, match) => {
+        const eligible = total - excluded,
+          grant = eligible * match,
+          final = total + newGifts + grant;
+        return problemTask(
+          `A club raises $${total}. Only donations made in person count for the matching offer, and $${excluded} of that first total was given online. The sponsor gives $${match} for each eligible dollar. After the offer closes, the club gets $${newGifts} more. What is the sponsor's amount and the club's final total?`,
+          { grant, final },
+          "The sponsor matches in-person gifts from the first total. The club still keeps online and later gifts.",
+          `$${total} − $${excluded} = $${eligible} eligible. The sponsor gives $${eligible} × ${match} = $${grant}. The final total is $${total} + $${newGifts} + $${grant} = $${final}.`,
+          twoWhole("grant", "final", "Sponsor amount", "Final amount", "dollars", "dollars")
+        );
+      }
+    ),
+    adaptive_narrative_reservations: teaching(
+      "narrative",
+      "practice",
+      "Distinguish held places from filled places",
+      "hwangso",
+      () => [rand(29, 46), rand(14, 19), rand(4, 7), rand(5, 9)],
+      (capacity, booked, canceled, walkIn) => {
+        const held = booked - canceled,
+          filled = held + walkIn,
+          left = capacity - filled;
+        return problemTask(
+          `A class has ${capacity} places. At first ${booked} places are booked. Then ${canceled} bookings are canceled and ${walkIn} new children sign up. All children with a current booking attend. How many attend and how many places stay empty?`,
+          { filled, left },
+          "A cancellation makes a place available again. The new children count after that change.",
+          `${booked} − ${canceled} + ${walkIn} = ${filled} children. ${capacity} − ${filled} = ${left} empty places.`,
+          twoWhole("filled", "left", "Children attending", "Empty places")
+        );
+      }
+    ),
+    adaptive_narrative_supplies: teaching(
+      "narrative",
+      "challenge",
+      "Track non-interchangeable supplies",
+      "hwangso",
+      () => [rand(4, 9), rand(3, 7), rand(4, 9), rand(2, 8), rand(2, 8)],
+      (kits, red, blue, extraRed, extraBlue) => {
+        const redStart = kits * red + extraRed,
+          blueStart = kits * blue + extraBlue;
+        return problemTask(
+          `There are ${redStart} red beads and ${blueStart} blue beads. Make exactly ${kits} kits. Each kit must have ${red} red beads and ${blue} blue beads. Colors cannot replace each other. How many beads of each color are left?`,
+          { red: extraRed, blue: extraBlue },
+          "Use the number of planned kits to find how many beads of each color they use. Keep the two colors separate.",
+          `The kits use ${kits * red} red and ${
+            kits * blue
+          } blue beads. Subtract from each starting amount to leave ${extraRed} red and ${extraBlue} blue.`,
+          twoWhole("red", "blue", "Red beads left", "Blue beads left")
+        );
+      }
+    ),
+    adaptive_brain_digit_candidates: teaching(
+      "brain",
+      "practice",
+      "Check two number clues against candidates",
+      "nrich",
+      () => [rand(2, 6), rand(1, 3), rand(0, 3)],
+      (tens, more, turn) => {
+        const ones = tens + more;
+        const answer = 10 * tens + ones;
+        const values = [answer, answer + 10, 10 * ones + tens, 10 * (tens - 1) + ones + 1];
+        const choices = [...values.slice(turn), ...values.slice(0, turn)].map(String);
+        return problemTask(
+          `Which number fits both clues? Its digits add to ${tens + ones}. The ones digit is ${more} more than the tens digit.`,
+          resultValue(String(answer)),
+          "Read the tens and ones for each choice. Check the sum and compare the two digits.",
+          `${answer} has ${tens} tens and ${ones} ones. ${tens} + ${ones} = ${
+            tens + ones
+          }, and ${ones} − ${tens} = ${more}. Each other choice fails at least one clue.`,
+          choiceResponse("Number", choices)
+        );
+      }
+    ),
+    adaptive_brain_staircase: teaching(
+      "brain",
+      "both",
+      "Extend an alternating pattern reliably",
+      "math-for-love",
+      () => [rand(5, 16), rand(3, 7), rand(8, 11), rand(2, 5)],
+      (start, small, big, repeats) => {
+        const total = start + repeats * (small + big);
+        return problemTask(
+          `Start at ${start}. One move adds ${small} and the next move adds ${big}. Repeat that pair of moves ${repeats} times. What number do you reach?`,
+          resultValue(total),
+          "Find how much one whole pair adds. Use the given number of pairs.",
+          `One pair adds ${small + big}. ${repeats} pairs add ${repeats * (small + big)}. Starting from ${start} gives ${total}.`,
+          wholeResponse("Final number")
+        );
+      }
+    ),
+    adaptive_brain_pairing: teaching(
+      "brain",
+      "challenge",
+      "Choose the pairing with the largest total product",
+      "kangaroo",
+      () => [rand(2, 5), rand(6, 8), rand(9, 12), rand(13, 17), rand(0, 2)],
+      (a, b, c, d, rotate) => {
+        const expressions = [
+          [a, b, c, d],
+          [a, c, b, d],
+          [a, d, b, c],
+        ];
+        const text = ([w, x, y, z]) => `${w} × ${x} + ${y} × ${z}`;
+        const labels = expressions.map(text),
+          totals = expressions.map(([w, x, y, z]) => w * x + y * z);
+        return problemTask(
+          `Use each of ${a}, ${b}, ${c} and ${d} once. Which pairing gives the largest sum of two products?`,
+          resultValue(labels[0]),
+          "Compare all three totals or see which pairing puts the two largest numbers together.",
+          `The three totals are ${totals.join(", ")}. The greatest is ${totals[0]}, from ${labels[0]}.`,
+          choiceResponse("Largest sum", [...labels.slice(rotate), ...labels.slice(0, rotate)])
+        );
+      }
+    ),
+    adaptive_decimal_place: teaching(
+      "decimal",
+      "practice",
+      "Name the place value of a decimal digit",
+      "im",
+      () => [rand(1, 7), rand(1, 9), rand(1, 9), rand(0, 1)],
+      (whole, tenths, hundredths, position) => {
+        const target = position === 0 ? tenths : hundredths;
+        return problemTask(
+          `The number is ${whole}.${tenths}${hundredths}. Which digit is in the ${position === 0 ? "tenths" : "hundredths"} place?`,
+          resultValue(target),
+          "Count places to the right of the point. The first place counts tenths. The next counts hundredths.",
+          `${whole}.${tenths}${hundredths} has ${whole} ones, ${tenths} tenths, and ${hundredths} hundredths. The requested digit is ${target}.`,
+          wholeResponse("Digit"),
+          shownTable("Decimal place value", ["Ones", "Tenths", "Hundredths"], [[whole, tenths, hundredths]])
+        );
+      }
+    ),
+    adaptive_decimal_compare: teaching(
+      "decimal",
+      "practice",
+      "Compare tenths and hundredths at the same scale",
+      "im",
+      () => [rand(1, 5), rand(2, 8), rand(2, 7), rand(0, 1)],
+      (whole, tenths, extra, flip) => {
+        const x = (whole * 10 + tenths) * 10,
+          y = x + extra;
+        const a = flip ? y : x,
+          b = flip ? x : y;
+        return problemTask(
+          `Which is greater, A = ${formatDecimal(a)} or B = ${formatDecimal(b)}?`,
+          resultValue(a > b ? "A" : "B"),
+          "Write both numbers to the hundredths place before comparing.",
+          `A is ${a} hundredths and B is ${b} hundredths. ${a > b ? "A" : "B"} is greater.`,
+          choiceResponse("Greater number", ["A", "B"]),
+          shownTable(
+            "Place values",
+            ["Number", "Ones", "Tenths", "Hundredths"],
+            [
+              ["A", whole, Math.floor(a / 10) % 10, a % 10],
+              ["B", whole, Math.floor(b / 10) % 10, b % 10],
+            ]
+          )
+        );
+      }
+    ),
+    adaptive_decimal_cents: teaching(
+      "decimal",
+      "challenge",
+      "Combine decimal amounts by counting hundredths",
+      "im",
+      () => [rand(88, 238), rand(42, 189), rand(28, 73)],
+      (a, b, c) => {
+        const total = a + b - c;
+        return problemTask(
+          `Start with $${formatDecimal(a)}. Add $${formatDecimal(b)} and spend $${formatDecimal(c)}. How many dollars are left?`,
+          resultValue(total),
+          "Treat each dollar as 100 cents. Do the changes in cents before writing the amount in dollars.",
+          `${a} + ${b} − ${c} = ${total} cents. That is $${formatDecimal(total)}.`,
+          decimalResponse(wholeField("value", "Amount left", "dollars", 5))
+        );
+      }
+    ),
+    adaptive_decimal_share: teaching(
+      "decimal",
+      "challenge",
+      "Share decimal tenths in equal groups",
+      "im",
+      () => [rand(3, 8), rand(4, 11)],
+      (groups, per) => {
+        const amount = groups * per * 10;
+        return problemTask(
+          `Share ${formatDecimal(amount)} L equally among ${groups} bottles. How many liters go in one bottle?`,
+          resultValue(per * 10),
+          "Think in tenths of a liter. Share the tenths equally, then rename the share as a decimal.",
+          `${groups * per} tenths ÷ ${groups} = ${per} tenths. Each bottle gets ${formatDecimal(per * 10)} L. Check: ${groups} × ${formatDecimal(
+            per * 10
+          )} = ${formatDecimal(amount)}.`,
+          decimalResponse(wholeField("value", "Amount in one bottle", "L", 5))
+        );
+      },
+      ["division"]
+    ),
+    adaptive_counting_place: teaching(
+      "arithmetic",
+      "practice",
+      "Keep hundreds or thousands while subtracting across zeros",
+      "im",
+      () => [rand(3, 9), rand(0, 1), rand(2, 8), rand(1, 9)],
+      (n, large, ones, extra) => {
+        const base = n * (large ? 1000 : 100) + ones,
+          work = 100 + ones,
+          keep = base - work,
+          take = ones + extra + 10;
+        const remaining = work - take,
+          total = keep + remaining;
+        return problemTask(
+          `${base} − ${take} = ?`,
+          resultValue(total),
+          `Keep ${keep}. Subtract ${take} from the regrouped ${work}.`,
+          `${base} = ${keep} + ${work}. ${work} − ${take} = ${remaining}, so the result is ${total}. Check: ${total} + ${take} = ${base}.`,
+          wholeResponse("Your answer", undefined, 5),
+          { kind: "large_split", base, take, keep, work, trade: 0 }
+        );
+      }
+    ),
+  };
   const HAYDEN_REVIEWED_BANK_SCHEMA = 1;
   function readReviewedBank() {
     const empty = { families: [], previewFixture: false };
@@ -2570,7 +3511,13 @@
       variantCount: variants.length,
     }));
   }
-  const questionProfiles = { ...expandedFamilies, ...contextualFamilies, ...reviewedFamilies };
+  const questionProfiles = {
+    ...reviewedFamilies,
+    ...expandedFamilies,
+    ...contextualFamilies,
+    ...challengeFamilies,
+    ...Object.fromEntries(Object.entries(adaptiveFamilies).map(([id, profile]) => [id, [profile.section, profile.sample, profile.solve]])),
+  };
   function makeProfileQuestion(typeId, params = questionProfiles[typeId][1]()) {
     const [section, , solve] = questionProfiles[typeId];
     if (!Array.isArray(params) || params.length !== solve.length || !params.every((n) => int(n, 0, 3000))) throw Error("Invalid problem values");
@@ -3307,10 +4254,24 @@
       signature: JSON.stringify(["arithmetic", "counting_one_hundred_split", { base, take }]),
     };
   }
+  function makeCountingGuess(base, take) {
+    const split = makeCountingQuestion(base, take);
+    const typeId = "counting_sense_guess";
+    return {
+      ...split,
+      typeId,
+      shapeId: typeId,
+      prompt: `${base} − ${take} = ?`,
+      response: wholeResponse("Your answer"),
+      answer: resultValue(split.answer.Final),
+      signature: JSON.stringify(["arithmetic", typeId, split.params]),
+    };
+  }
   function verifyCountingQuestion(q) {
     const errors = [];
     try {
-      const expected = makeCountingQuestion(q.params.base, q.params.take);
+      const build = q.typeId === "counting_sense_guess" ? makeCountingGuess : makeCountingQuestion;
+      const expected = build(q.params.base, q.params.take);
       for (const key of ["section", "shapeId", "params", "prompt", "visual", "response", "hint", "explanation", "answer", "signature"])
         if (JSON.stringify(q[key]) !== JSON.stringify(expected[key])) errors.push("Invalid Counting Sense " + key);
     } catch {
@@ -3330,7 +4291,7 @@
       }
     }
     if (PRACTICE_SECTIONS.includes(q?.section)) return verifyPracticeQuestion(q);
-    if (q?.typeId === "counting_one_hundred_split") return verifyCountingQuestion(q);
+    if (["counting_one_hundred_split", "counting_sense_guess"].includes(q?.typeId)) return verifyCountingQuestion(q);
     if (newSection(q?.typeId)) return verifyNew(q);
     const extras =
       q?.section === "measurement" ? EXTRA_MEASURES : q?.section === "geometry" ? EXTRA_GEOMETRY : q?.section === "brain" ? EXTRA_BRAINS : [];
@@ -3366,9 +4327,10 @@
     }
     if (section === "decimal") return makeDecimalQuestion(lessonFactories.decimal(options.mode));
     if (PRACTICE_SECTIONS.includes(section)) return generatePracticeQuestion(section, options);
-    if (section === "arithmetic" && options.typeId === "counting_one_hundred_split") {
+    if (section === "arithmetic" && ["counting_one_hundred_split", "counting_sense_guess"].includes(options.typeId)) {
       const m = countingEngine().next([], (length) => rand(0, length - 1));
-      return makeCountingQuestion(m.base, m.take);
+      const build = options.typeId === "counting_sense_guess" ? makeCountingGuess : makeCountingQuestion;
+      return build(m.base, m.take);
     }
     const extras = section === "measurement" ? EXTRA_MEASURES : section === "geometry" ? EXTRA_GEOMETRY : section === "brain" ? EXTRA_BRAINS : [],
       all =
@@ -3436,7 +4398,7 @@
     return shuffle(a);
   }
   // Identity follows child-visible givens, not factory provenance or hidden answers.
-  function questionFingerprint(q) {
+  function questionFingerprint(q, ignoreChoiceOrder = false) {
     const text = Array.isArray(q.prompt) ? q.prompt.join(" ") : String(q.prompt),
       v = q.visual;
     let diagram = null;
@@ -3481,11 +4443,11 @@
         diagram = { kind: v.kind, widthLabel: v.widthLabel, heightLabel: v.heightLabel, notToScale: Boolean(v.notToScale) };
       else if (v.kind === "perimeter") diagram = { kind: v.kind, shape: v.shape, sideLabel: v.sideLabel, totalLabel: v.totalLabel };
     }
-    const fields = q.response.fields.map((f) => ({
-      label: f.label,
-      unit: f.unit,
-      options: f.options?.map((o) => (typeof o === "object" ? o.label : String(o))),
-    }));
+    const fields = q.response.fields.map((f) => {
+      const options = f.options?.map((o) => (typeof o === "object" ? o.label : String(o)));
+      if (ignoreChoiceOrder) options?.sort();
+      return { label: f.label, unit: f.unit, options };
+    });
     return JSON.stringify([text.replace(/\s+/g, " ").trim(), diagram, q.response.kind, fields]);
   }
   function alternateRequests(section, opt) {
@@ -3527,9 +4489,9 @@
         .map(([typeId]) => ({ typeId })),
     ])
   );
-  function expandedSchedule(section, practice) {
+  function expandedSchedule(section, practice, requests = coreRequests[section]) {
     if (practice) return schedule(section, practice);
-    const base = shuffle(coreRequests[section]),
+    const base = shuffle(requests),
       newer = shuffle(newRequests[section]);
     const count = base.length + newer.length,
       ratio = count / newer.length;
@@ -3543,12 +4505,159 @@
     });
   }
   const contextRequests = Object.keys(contextualFamilies).map((typeId) => ({ typeId }));
+  const dailyArithmeticRequests = coreRequests.arithmetic.filter(({ typeId }) => typeId !== "counting_one_hundred_split");
+  const dailyBlockSize = 10;
+  const countingSlotIndex = 4;
+  const countingRequest = { typeId: "counting_sense_guess" };
+  const countingChallengeRequest = { typeId: "challenge_counting_zeros" };
+  const challengeRequests = Object.fromEntries(
+    ["arithmetic", "addsub", "findfix"].map((section) => [
+      section,
+      Object.entries(challengeFamilies)
+        .filter(([typeId, profile]) => profile[0] === section && typeId !== countingChallengeRequest.typeId)
+        .map(([typeId]) => ({ typeId })),
+    ])
+  );
+  const retainedCatalog = [
+    ["clock_read", "measurement", "both", "Read both hands of an analog clock", [], "mlc"],
+    ["coin_total", "measurement", "both", "Count the value of nickels and dimes", [], "mlc"],
+    ["rectangle_area", "geometry", "both", "Find the area of a rectangle or joined shape", [], "im"],
+    ["angle_type", "geometry", "both", "Classify a drawn angle", [], "im"],
+    ["challenge_arithmetic_products", "arithmetic", "challenge", "Compare products with parentheses", []],
+    ["challenge_arithmetic_exact_quotient", "arithmetic", "challenge", "Combine an exact quotient with a product", ["division"]],
+    ["challenge_addsub_linked_equations", "addsub", "challenge", "Connect two linked equations", []],
+    ["challenge_addsub_three_families", "addsub", "challenge", "Connect three fact families", []],
+    ["narrative_both_activities", "narrative", "both", "Count overlapping groups", []],
+    ["narrative_group_must_fit", "narrative", "both", "Include only groups that fit", []],
+    ["narrative_departure_boundary", "narrative", "both", "Read an exact departure-time rule", []],
+    ["narrative_tower_clues", "narrative", "both", "Match short clues to tower heights", []],
+    ["narrative_count_at_opening", "narrative", "both", "Count what changed after opening", []],
+    ["narrative_only_inside_scores", "narrative", "both", "Score only throws that count", []],
+    ["narrative_joiners_second_round", "narrative", "both", "Track who joined during a story", []],
+    ["narrative_coins_and_value", "narrative", "both", "Distinguish coin count from value", []],
+    ["narrative_pass_included_rides", "narrative", "both", "Track what a pass covers", []],
+    ["narrative_breaks_between_batches", "narrative", "both", "Work out the number of completed batches", ["division"]],
+    ["decimal_division", "decimal", "challenge", "Read two equal-sharing situations", ["division"]],
+    ["challenge_counting_zeros", "arithmetic", "challenge", "Trade a hundred or thousand across four or five digits", []],
+  ].map(([id, section, level, title, requiredSkills, source = "existing"]) => ({ id, section, level, title, source, requiredSkills, isNew: false }));
+  const reservedCountingByLevel = { practice: "adaptive_counting_place", challenge: "challenge_counting_zeros" };
+  const curriculumCatalog = [
+    ...Object.entries(adaptiveFamilies).map(([id, { section, level, title, source, requiredSkills }]) => ({
+      id,
+      section,
+      level,
+      title,
+      source,
+      requiredSkills,
+      isNew: true,
+    })),
+    ...retainedCatalog,
+  ];
+  function problemCatalog() {
+    return curriculumCatalog.map(({ requiredSkills, ...entry }) => ({ ...entry, requiredSkills: [...requiredSkills] }));
+  }
+  function curriculumPlan(section, level, includeDivision) {
+    const eligible = curriculumCatalog.filter(
+      (item) =>
+        item.section === section &&
+        (item.level === level || item.level === "both") &&
+        (includeDivision || !item.requiredSkills.includes("division")) &&
+        !Object.values(reservedCountingByLevel).includes(item.id)
+    );
+    if (!eligible.length) throw Error("No suitable curriculum profiles for this topic");
+    return eligible;
+  }
+
+  function generateAdaptiveRound(options) {
+    const domains = normalizeDomains(options.domains);
+    const count = options.count ?? 10;
+    const offset = options.offset ?? 0;
+    const date = normalizeSeed(options.seed);
+    if (!int(count, 1, 20) || !Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(offset + count))
+      throw Error("Invalid round count or offset");
+
+    const level = options.difficulty === "challenge" ? "challenge" : "practice";
+    const includeDivision = options.includeDivision === true;
+    const version = "HM6-adaptive-v1";
+    const randomKey = date ? null : options.roundKey ?? Array.from(root.crypto.getRandomValues(new Uint32Array(2))).join("-");
+    const key = [version, date || randomKey, domains.join("-"), level, Number(includeDivision)].join("|");
+    const rolling = date ? [] : [...(options.baselineFingerprints || []), ...(options.recentFingerprints || [])].slice(-20);
+    const includesCounting = domains.includes("arithmetic");
+    const narrativePhase = withSeed(`${key}|narrative-phase`, () => rand(0, 1));
+    const topics = Object.fromEntries(domains.map((section) => [section, curriculumPlan(section, level, includeDivision)]));
+    const counting = curriculumCatalog.find((entry) => entry.id === reservedCountingByLevel[level]);
+    const out = [];
+    let cycle = -1,
+      domainBag;
+    for (let index = date ? 0 : offset; index < offset + count; index++) {
+      const countingSlot = includesCounting && index % dailyBlockSize === countingSlotIndex;
+      // Reserve a slot without using the arithmetic slot in the topic rotation.
+      const reserved = includesCounting ? Math.floor((index + dailyBlockSize - countingSlotIndex - 1) / dailyBlockSize) : 0;
+      const regularIndex = index - reserved;
+      const nextCycle = Math.floor(regularIndex / domains.length);
+      if (cycle !== nextCycle) {
+        cycle = nextCycle;
+        domainBag = withSeed(`${key}|domains|${cycle}`, () => shuffle(domains));
+      }
+      const section = countingSlot ? "arithmetic" : domainBag[regularIndex % domains.length];
+      const pool = countingSlot ? [counting] : topics[section];
+      const divide = pool.filter((entry) => entry.requiredSkills.includes("division"));
+      const rest = pool.filter((entry) => !entry.requiredSkills.includes("division"));
+      let priority = rest;
+      let slot = cycle;
+      if (divide.length && cycle % 3 === 0) {
+        priority = divide;
+        slot = Math.floor(cycle / 3);
+      } else if (section === "narrative") {
+        // Interleave original application stories and the contextual-language series.
+        const existing = rest.filter((entry) => !entry.isNew);
+        const original = rest.filter((entry) => entry.isNew);
+        priority = (cycle + narrativePhase) % 2 === 0 ? existing : original;
+        slot = Math.floor(cycle / 2);
+      } else if (divide.length) {
+        slot = cycle - Math.floor(cycle / 3) - 1;
+      }
+      if (!priority.length) priority = pool;
+      const block = Math.floor(slot / priority.length);
+      const order = withSeed(`${key}|plan|${section}|${priority[0].id}|${block}`, () => shuffle(priority));
+      const preferred = order[slot % order.length];
+      const alternatives = withSeed(`${key}|alternates|${index}`, () => shuffle(pool.filter((entry) => entry !== preferred)));
+      const excluded = new Set(rolling);
+      let accepted;
+      for (const entry of [preferred, ...alternatives]) {
+        for (let attempt = 0; attempt < 128; attempt++) {
+          const q = withSeed(`${key}|question|${index}|${entry.id}|${attempt}`, () =>
+            makeQuestion(section, entry.id === "decimal_division" ? { mode: "measure" } : { typeId: entry.id })
+          );
+          const fingerprint = questionFingerprint(q, true);
+          if (!excluded.has(fingerprint)) {
+            accepted = { q, fingerprint };
+            break;
+          }
+        }
+        if (accepted) break;
+      }
+      if (!accepted) throw Error("Fresh visible question capacity exhausted");
+      const { q, fingerprint } = accepted;
+      q.id = `${version}-${date || randomKey}-${level}-${Number(includeDivision)}-${domains.join("-")}-${index}`;
+      rolling.push(fingerprint);
+      if (rolling.length > 20) rolling.shift();
+      if (index >= offset) out.push(q);
+    }
+    return out;
+  }
+
   function generateSelectedRound(options) {
     if (options.bank === "reviewed") return generateReviewedRound(options);
+    if (options.bank === "adaptive") return generateAdaptiveRound(options);
     const domains = normalizeDomains(options.domains);
-    const contextual = options.bank === "contextual" && domains.includes("narrative");
-    const expanded = ["expanded", "contextual"].includes(options.bank);
-    if (domains.length === 1 && (!expanded || PRACTICE_SECTIONS.includes(domains[0]))) {
+    const challenge = options.bank === "challenge";
+    const daily = challenge || options.bank === "daily";
+    const counting = challenge ? countingChallengeRequest : countingRequest;
+    const includesCounting = daily && domains.includes("arithmetic");
+    const contextual = (daily || options.bank === "contextual") && domains.includes("narrative");
+    const expanded = daily || ["expanded", "contextual"].includes(options.bank);
+    if (domains.length === 1 && (!expanded || (!challenge && PRACTICE_SECTIONS.includes(domains[0])))) {
       const s = domains[0],
         practice = selectedPractice(s, options);
       return generateRound({ ...options, bank: "original", domains: null, section: s, ops: practice?.ops });
@@ -3562,13 +4671,14 @@
     const settings = Object.fromEntries(domains.map((s) => [s, selectedPractice(s, options)]));
     const config = JSON.stringify(domains.map((s) => [s, settings[s]]));
     const randomKey = date ? null : options.roundKey ?? Array.from(root.crypto.getRandomValues(new Uint32Array(2)), (n) => n.toString(36)).join("-");
-    const version = contextual
+    const archivedVersion = contextual
       ? "HM6-context-v1"
       : expanded
         ? "HM6-expanded-v1"
         : domains.includes("findfix")
           ? "HM6-selected-v2"
           : "HM6-selected-v1";
+    const version = challenge ? "HM6-challenge-v1" : daily ? "HM6-daily-v1" : archivedVersion;
     const key = `${version}|${date || randomKey}|${config}`;
     const rolling = date ? [] : [...(options.baselineFingerprints || []), ...(options.recentFingerprints || [])].slice(-20);
     const out = [],
@@ -3576,29 +4686,43 @@
     let cycle = -1,
       domainBag;
     for (let i = date ? 0 : offset; i < offset + count; i++) {
-      const nextCycle = Math.floor(i / domains.length);
+      const countingSlot = includesCounting && i % dailyBlockSize === countingSlotIndex;
+      // Counting Sense is an extra slot. It must not consume one of the eight topic slots.
+      const reserved = includesCounting ? Math.floor((i + dailyBlockSize - countingSlotIndex - 1) / dailyBlockSize) : 0;
+      const regularIndex = i - reserved;
+      const nextCycle = Math.floor(regularIndex / domains.length);
       if (nextCycle !== cycle) {
         cycle = nextCycle;
         domainBag = withSeed(`${key}|domains|${cycle}`, () => shuffle(domains));
       }
-      const s = domainBag[i % domains.length],
+      const s = countingSlot ? "arithmetic" : domainBag[regularIndex % domains.length],
         practice = settings[s],
         alternating = contextual && s === "narrative",
         contextSlot = alternating && cycle % 2 === 0,
         slot = alternating ? Math.floor(cycle / 2) : cycle,
-        size = contextSlot ? contextRequests.length : practice ? 20 : expanded ? coreRequests[s].length + newRequests[s].length : 10,
+        requests = daily && s === "arithmetic" ? dailyArithmeticRequests : coreRequests[s],
+        harder = challenge ? challengeRequests[s] : null,
+        size = harder
+          ? harder.length
+          : contextSlot
+            ? contextRequests.length
+            : practice
+              ? 20
+              : expanded
+                ? requests.length + newRequests[s].length
+                : 10,
         block = Math.floor(slot / size),
         planKey = `${contextSlot ? "context" : s}|${block}`;
-      if (!plans.has(planKey))
+      if (!countingSlot && !plans.has(planKey))
         plans.set(
           planKey,
           withSeed(`${key}|plan|${planKey}`, () => {
-            if (contextSlot) return shuffle(contextRequests).map((request) => [s, request]);
-            return expanded ? expandedSchedule(s, practice) : schedule(s, practice);
+            if (harder || contextSlot) return shuffle(harder || contextRequests).map((request) => [s, request]);
+            return expanded ? expandedSchedule(s, practice, requests) : schedule(s, practice);
           })
         );
-      const [, opt] = plans.get(planKey)[slot % size],
-        excluded = new Set(rolling);
+      const opt = countingSlot ? counting : plans.get(planKey)[slot % size][1];
+      const excluded = new Set(rolling);
       let accepted;
       const attempt = (request, family, budget) => {
         for (let n = 0; n < budget; n++) {
@@ -3613,8 +4737,9 @@
       };
       if (!attempt(opt, "primary", 128)) {
         const alternatives = withSeed(`${key}|alternates|${i}`, () => {
-          if (contextSlot) return shuffle(contextRequests);
-          return expanded && !practice ? shuffle([...coreRequests[s], ...newRequests[s]]) : alternateRequests(s, opt);
+          if (countingSlot) return [counting];
+          if (harder || contextSlot) return shuffle(harder || contextRequests);
+          return expanded && !practice ? shuffle([...requests, ...newRequests[s]]) : alternateRequests(s, opt);
         });
         for (let j = 0; j < alternatives.length && !accepted; j++) attempt(alternatives[j], `alternate-${j}`, 64);
       }
@@ -3674,13 +4799,17 @@
     findfixOps = null,
     roundKey = null,
     bank = "original",
+    difficulty = "practice",
+    includeDivision = false,
     reviewedFamily = "all",
   } = {}) {
-    if (bank === "reviewed") return generateReviewedRound({ seed, count, offset, reviewedFamily, roundKey });
-    if (domains != null || ["expanded", "contextual"].includes(bank))
+    if (bank === "reviewed") return generateReviewedRound({ seed, count, offset, reviewedFamily, includeDivision, roundKey });
+    if (domains != null || ["adaptive", "challenge", "daily", "expanded", "contextual"].includes(bank))
       return generateSelectedRound({
-        domains: domains ?? (section === "mix" ? TOPICS : [section]),
+        domains: domains ?? (section === "mix" ? (["adaptive", "challenge", "daily"].includes(bank) ? SELECTABLE_DOMAINS : TOPICS) : [section]),
         bank,
+        difficulty,
+        includeDivision,
         count,
         offset,
         seed,
@@ -3748,7 +4877,7 @@
     return out;
   }
   function generateQuestion(section, options = {}) {
-    if (options.domains != null || ["reviewed", "expanded", "contextual"].includes(options.bank))
+    if (options.domains != null || ["reviewed", "adaptive", "challenge", "daily", "expanded", "contextual"].includes(options.bank))
       return generateRound({ ...options, section, count: 1, offset: options.index ?? 0 })[0];
     if (PRACTICE_SECTIONS.includes(section))
       return generateRound({
@@ -3769,7 +4898,9 @@
     SELECTABLE_DOMAINS,
     normalizeDomains,
     generateSelectedRound,
+    problemCatalog,
     reviewedTypes,
+    reviewedBankIsFixture: reviewedBank.previewFixture,
     NEW_FAMILIES,
     makeCountingQuestion,
     makePracticeQuestion,

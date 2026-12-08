@@ -142,7 +142,77 @@
       master: graded.length > 0 && graded.length === states.length && graded.every((s) => s.first.correct && !s.assisted),
     };
   }
-  const api = { generate, question, verify, grade, summary, createRng, PAIRS, key };
+  function shareCounters(total, groups, moved) {
+    if (![total, groups, moved].every(Number.isInteger) || groups < 1 || moved < 0 || moved > total) {
+      throw new RangeError("Invalid sharing model");
+    }
+    return {
+      counts: Array.from({ length: groups }, (_, index) => Math.floor(moved / groups) + (index < moved % groups ? 1 : 0)),
+      remaining: total - moved,
+    };
+  }
+  function packCounters(total, each, packed) {
+    if (![total, each, packed].every(Number.isInteger) || each < 1 || packed < 0 || packed * each > total) {
+      throw new RangeError("Invalid grouping model");
+    }
+    return { counts: Array.from({ length: packed }, () => each), remaining: total - packed * each };
+  }
+  function dividePlaceValue(total, groups) {
+    if (!Number.isInteger(total) || total < 10 || total > 99 || !Number.isInteger(groups) || groups < 2 || groups > 9) {
+      throw new RangeError("Use a two-digit total and 2 to 9 groups");
+    }
+    const tens = Math.floor(total / 10);
+    const ones = total % 10;
+    const tensEach = Math.floor(tens / groups);
+    const unsharedTens = tens % groups;
+    const tradedOnes = 10 * unsharedTens;
+    const onesToShare = ones + tradedOnes;
+    const onesEach = Math.floor(onesToShare / groups);
+    const remainder = onesToShare % groups;
+    return {
+      total,
+      groups,
+      tens,
+      ones,
+      tensEach,
+      unsharedTens,
+      tradedOnes,
+      onesToShare,
+      onesEach,
+      quotient: 10 * tensEach + onesEach,
+      remainder,
+    };
+  }
+  function decimalParts(hundredths) {
+    if (!Number.isInteger(hundredths) || hundredths < 0 || hundredths > 199) throw new RangeError("Use 0 to 199 hundredths");
+    return {
+      wholes: Math.floor(hundredths / 100),
+      tenths: Math.floor(hundredths / 10) % 10,
+      hundredths: hundredths % 10,
+      fraction: hundredths % 100,
+    };
+  }
+  function formatDecimalPlace(hundredths, places = 2) {
+    const parts = decimalParts(hundredths);
+    if (places === 2) return `${parts.wholes}.${parts.tenths}${parts.hundredths}`;
+    if (places === 1 && parts.hundredths === 0) return `${parts.wholes}.${parts.tenths}`;
+    throw new RangeError("The requested places must show the entire value");
+  }
+  const api = {
+    generate,
+    question,
+    verify,
+    grade,
+    summary,
+    createRng,
+    PAIRS,
+    key,
+    shareCounters,
+    packCounters,
+    dividePlaceValue,
+    decimalParts,
+    formatDecimalPlace,
+  };
   root.GroupsLab = api;
   if (typeof module !== "undefined") module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

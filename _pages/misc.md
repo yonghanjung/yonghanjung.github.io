@@ -25,8 +25,11 @@ nav_order: 7
 .misc-game-links { display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:auto; }
 .misc-game-links .misc-play { margin-top:0; }
 .misc-play:hover { filter: brightness(1.12); }
-.misc-project--sports, .misc-project--today { grid-column: 1 / -1; }
-.misc-project--today .misc-play { background: #176b66; }
+.misc-project--sports, .misc-project--daily { grid-column: 1 / -1; }
+.misc-archive { grid-column: 1 / -1; border: 1px solid var(--global-divider-color, #dce4e3); border-radius: 12px; }
+.misc-archive summary { cursor: pointer; min-height: 44px; padding: 0.6rem 1rem; font-weight: 600; }
+.misc-archive summary:focus-visible { outline: 2px solid #168278; outline-offset: 4px; border-radius: 10px; }
+.misc-archive-item { padding: 0 1rem 1rem; }
 .misc-project--music { grid-column: 1 / -1; }
 .misc-song-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
 .misc-song-link { display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; min-width: 0; min-height: 48px; border: 1px solid var(--global-divider-color, #dce4e3); border-radius: 10px; padding: 0.65rem 0.85rem; color: var(--global-text-color, #253c43) !important; font-size: 0.9rem; font-weight: 500; line-height: 1.45; text-decoration: none !important; }
@@ -40,10 +43,12 @@ nav_order: 7
 </style>
 
 <section class="misc-portfolio" aria-label="Games, sports, and music">
-  <article class="misc-project misc-project--today">
-    <h2>Today</h2>
-    <p>Split and turn an array. See how multiplication and division fit together.</p>
-    <a id="hayden-today-link" class="misc-play" href="{{ '/children-math/multiplication-lab/' | relative_url }}?lesson=today&amp;start=1">Start lesson</a>
+  <article class="misc-project misc-project--workshop misc-project--daily">
+    <h2>Daily</h2>
+    <div class="misc-game-links">
+      <a class="misc-play" href="{{ '/misc/math-by-hayden-j/' | relative_url }}" aria-label="Play Quick Math by Hayden.J">Quick Math</a>
+      <a class="misc-play" href="{{ '/misc/hayden-math/' | relative_url }}" aria-label="Play Math Lab by Hayden.J">Math Lab</a>
+    </div>
   </article>
   <article class="misc-project misc-project--sports">
     <div class="misc-category">Sports &middot; Game</div>
@@ -52,26 +57,16 @@ nav_order: 7
     <a class="misc-play" href="{{ '/children-basketball/' | relative_url }}" aria-label="Play Basketball Spacing and 5v5">Play</a>
   </article>
   <article class="misc-project misc-project--workshop">
-    <div class="misc-category">Game</div>
-    <h2>Daily</h2>
-    <p>Add, multiply, and divide.</p>
-    <div class="misc-game-links">
-      <a class="misc-play" href="{{ '/misc/math-by-hayden-j/' | relative_url }}" aria-label="Play Quick Math by Hayden.J">Quick Math</a>
-      <a class="misc-play" href="{{ '/misc/hayden-math/' | relative_url }}" aria-label="Play Math Lab by Hayden.J">Math Lab</a>
-      <a class="misc-play" href="{{ '/children-math/counting-sense/' | relative_url }}" aria-label="Practice Counting Sense">Counting Sense</a>
-    </div>
-  </article>
-  <article class="misc-project">
-    <div class="misc-category">Game</div>
-    <h2>Multiplication Table</h2>
-    <p>Practice times tables.</p>
-    <a class="misc-play" href="{{ '/misc/multiplication/' | relative_url }}" aria-label="Play Multiplication Table">Play</a>
+    <div class="misc-category">Explore</div>
+    <h2>Division Practice</h2>
+    <p>Share and group counters, then divide two-digit numbers by trading tens for ones.</p>
+    <a class="misc-play" href="{{ '/children-math/groups-lab/' | relative_url }}" aria-label="Explore Division Practice">Explore</a>
   </article>
   <article class="misc-project misc-project--workshop">
     <div class="misc-category">Explore</div>
-    <h2>Division Practice</h2>
-    <p>Turn arrays. Explore equal groups.</p>
-    <a class="misc-play" href="{{ '/children-math/groups-lab/' | relative_url }}" aria-label="Explore Division Practice">Explore</a>
+    <h2>Decimal Place Value</h2>
+    <p>Build tenths and hundredths. See what the decimal point separates.</p>
+    <a class="misc-play" href="{{ '/children-math/groups-lab/' | relative_url }}?lesson=decimals" aria-label="Explore Decimal Place Value">Explore</a>
   </article>
   <article class="misc-project misc-project--workshop">
     <div class="misc-category">Explore</div>
@@ -91,23 +86,10 @@ nav_order: 7
       <a class="misc-song-link" href="https://suno.com/s/aW7MYnyR268BMxcJ" aria-label="Listen to Count It Up 2 on Suno"><span>Count It Up 2</span><span aria-hidden="true">↗</span></a>
     </div>
   </article>
+  <details class="misc-archive">
+    <summary>Archive</summary>
+    <div class="misc-archive-item">
+      <a class="misc-play" href="{{ '/misc/multiplication/' | relative_url }}" aria-label="Play Multiplication Table">Multiplication Table</a>
+    </div>
+  </details>
 </section>
-
-<script>
-  (() => {
-    const link = document.getElementById("hayden-today-link");
-    function showLessonLink() {
-      let text = "Start lesson";
-      try {
-        const lesson = JSON.parse(localStorage.getItem("haydenMath.today.array.v1") || "null");
-        if (lesson && ["see", "build", "try", "check"].includes(lesson.step)) text = "Continue lesson";
-        if (lesson && lesson.step === "done") text = "Review lesson";
-      } catch (_) {
-        // Start remains available when browser storage is disabled.
-      }
-      link.textContent = text;
-    }
-    window.addEventListener("pageshow", showLessonLink);
-    showLessonLink();
-  })();
-</script>
