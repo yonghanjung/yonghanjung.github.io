@@ -4,7 +4,7 @@
   const app = document.getElementById("app");
   const toolbar = document.getElementById("toolbar");
   const STORAGE = "haydenMathLab.v1";
-  if (E.reviewedBankIsFixture) document.querySelector(".brand small").textContent = "Math Lab · TEST";
+  if (E.reviewedBankIsFixture) document.querySelector(".brand small").textContent = "Math Lab · Preview";
   const TOPICS = {
     mix: "Mixed topics",
     arithmetic: "Arithmetic Challenge",
@@ -16,6 +16,21 @@
     findfix: "Find & Fix",
     decimal: "Decimals",
   };
+  const PUZZLE_TITLES = {
+    reviewed_blocked_grid_routes: "Restricted Lattice Paths",
+    reviewed_cube_silhouette: "Extrema from Projections",
+    reviewed_hwangso_mixed_pairs: "Same- and Mixed-Type Pairs",
+    reviewed_hwangso_pair_totals: "Pairwise Sum Reconstruction",
+    reviewed_hwangso_selection_bounds: "Selection Cardinality Bounds",
+    reviewed_kangaroo_fewest_feature_tiles: "Cardinality Minimization",
+    reviewed_kangaroo_line_gap: "Ordinal Rank and Position",
+    reviewed_kangaroo_pattern_crossing: "Periodic Pattern Intersections",
+    reviewed_singapore_comparison_chain: "Additive Comparison Chains",
+    reviewed_singapore_groups_removed: "Quotients and Remainders",
+    reviewed_singapore_part_compare: "Part–Whole Decomposition",
+    reviewed_tablet_team_bounds: "Discrete Allocation Bounds",
+  };
+  const puzzleTitle = ({ typeId, title }) => PUZZLE_TITLES[typeId] ?? title;
   const ROUND_BANKS = {
     adaptive: "Current",
     challenge: "Previous challenge",
@@ -192,7 +207,7 @@
     if (bank === "reviewed") {
       const eligible = E.reviewedTypes({ includeDivision });
       if (!eligible.length || (config.reviewedFamily !== "all" && !eligible.some((item) => item.typeId === config.reviewedFamily))) {
-        notice = "Choose an available reviewed type.";
+        notice = "Choose a puzzle type.";
         return render();
       }
     }
@@ -240,12 +255,12 @@
   }
   function reviewedPicker(card, families) {
     const row = el("div", "setup-row");
-    const label = el("label", "label", "Reviewed Types");
+    const label = el("label", "label", "Puzzle type");
     label.htmlFor = "reviewed-family";
     const familyPicker = el("select");
     familyPicker.id = "reviewed-family";
-    familyPicker.append(new Option("All reviewed types", "all"));
-    for (const family of families) familyPicker.append(new Option(family.title, family.typeId));
+    familyPicker.append(new Option("Mixed Mathematical Topics", "all"));
+    for (const family of families) familyPicker.append(new Option(puzzleTitle(family), family.typeId));
     familyPicker.value = reviewedFamilyDraft;
     familyPicker.addEventListener("change", () => {
       reviewedFamilyDraft = familyPicker.value;
@@ -257,7 +272,7 @@
     card.append(row);
   }
   function fixtureNote() {
-    return el("p", "notice", "TEST · Examples awaiting approval");
+    return el("p", "notice", "Preview · New puzzles");
   }
   function archiveChecks(title, id, options, chosen, saveSelection) {
     const fieldset = el("fieldset", "setup-row");
@@ -351,7 +366,7 @@
     const reviewing = reviewedMode && available.length > 0;
     const card = el("section", "card setup");
     const header = el("div", "setup-heading");
-    header.append(el("h1", "", reviewing ? "Reviewed Types" : "Problems"));
+    header.append(el("h1", "", reviewing ? "Puzzles" : "Problems"));
     if (reviewing && E.reviewedBankIsFixture) header.append(fixtureNote());
     card.append(header);
     const countRow = el("div", "setup-row");
@@ -516,7 +531,7 @@
     if (available.length)
       card.append(
         button(
-          reviewing ? "Daily topics" : "Reviewed Types",
+          reviewing ? "Daily practice" : "Puzzles",
           () => {
             reviewedMode = !reviewing;
             if (!available.some((item) => item.typeId === reviewedFamilyDraft)) reviewedFamilyDraft = "all";
@@ -1077,12 +1092,16 @@
     const box = el("section", "card problem");
     const counting = countingQuestion(round.current);
     const topic =
-      round.config.bank === "reviewed" ? catalogById.get(round.current.typeId).title : counting ? "Counting Sense" : TOPICS[round.current.section];
+      round.config.bank === "reviewed"
+        ? puzzleTitle(catalogById.get(round.current.typeId))
+        : counting
+          ? "Counting Sense"
+          : TOPICS[round.current.section];
     const bar = el("div", "round-bar");
     bar.append(el("span", "counter", round.index + 1 + " / " + (round.total === null ? "∞" : round.total)), el("span", "", topic));
     if (round.config.bank === "reviewed") {
-      if (E.reviewedBankIsFixture) bar.append(el("span", "seed-badge", "TEST · Awaiting approval"));
-      else bar.append(el("span", "seed-badge", "Reviewed Types"));
+      if (E.reviewedBankIsFixture) bar.append(el("span", "seed-badge", "Preview"));
+      else bar.append(el("span", "seed-badge", "Puzzles"));
       if (round.config.seed) bar.append(el("span", "seed-badge", round.config.seed));
     } else if (round.config.seed) {
       const bankName = round.config.bank === "challenge" ? "" : ` · ${ROUND_BANKS[round.config.bank]}`;
