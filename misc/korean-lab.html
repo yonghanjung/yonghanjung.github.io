@@ -1,0 +1,3256 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" href="data:," />
+    <meta name="theme-color" content="#fcf8eb" />
+    <title>꽃이 활짝 피었어요 · 한글쑥쑥</title>
+    <style>
+      :root {
+        --ink: #193f37;
+        --green: #08775f;
+        --deep: #055c4c;
+        --light: #def2e7;
+        --leaf: #568630;
+        --paper: #fffefa;
+        --cream: #fcf8ec;
+        --soft: #5d7268;
+        --rule: #e8e5d7;
+        --yellow: #ffcf50;
+        --honey: #ffedb0;
+        --brown: #834914;
+        --shadow: #c7c9ad;
+        --gutter: clamp(20px, 4.2vw, 62px);
+        --rightpad: clamp(27px, 3.65vw, 54px);
+        font-family: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+        color: var(--ink);
+        background: var(--cream);
+        font-size: 16px;
+        -webkit-text-size-adjust: 100%;
+        text-rendering: optimizeLegibility;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        min-width: 290px;
+        min-height: 100vh;
+        min-height: 100dvh;
+        line-height: 1.48;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        background: radial-gradient(ellipse at 44% 45%, #fffef8, transparent 72%), linear-gradient(170deg, #fcf8ea, #faf5e6);
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      figure {
+        margin: 0;
+      }
+      button {
+        font: inherit;
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: -0.03em;
+        border: 0;
+        padding: 0;
+        color: inherit;
+        cursor: pointer;
+        background: none;
+        appearance: none;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        transition:
+          background-color 0.17s,
+          box-shadow 0.17s,
+          color 0.15s,
+          transform 0.14s;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.5;
+      }
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #0c86a4;
+        outline-offset: 4px;
+      }
+      button:active:not(:disabled) {
+        transform: translateY(2px);
+      }
+      :focus:not(:focus-visible),
+      [tabindex="-1"]:focus {
+        outline: none;
+      }
+      svg {
+        display: block;
+      }
+      .ic {
+        width: 1.32em;
+        height: 1.32em;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+      }
+      .defs {
+        position: absolute;
+        width: 0;
+        height: 0;
+        overflow: hidden;
+      }
+      .frame {
+        position: relative;
+        z-index: 1;
+        width: min(1216px, 100% - var(--gutter) * 2);
+        margin: 0 auto;
+        padding-bottom: 34px;
+      }
+      .masthead,
+      .logo,
+      .guide,
+      .steps,
+      .step,
+      .num,
+      .tag,
+      .smalltime,
+      .listen,
+      .word,
+      .listenrow,
+      .pill,
+      .bar,
+      .next,
+      .back,
+      .hint,
+      .tips,
+      .choice,
+      .rating,
+      .modal-head,
+      .guide-row,
+      .actionset,
+      .stat,
+      .guide-title,
+      .parent-group,
+      .stamp,
+      .notice {
+        display: flex;
+        align-items: center;
+      }
+      .masthead {
+        min-height: 106px;
+        justify-content: space-between;
+        gap: 22px;
+        padding: 17px 0;
+      }
+      .logo {
+        gap: 9px;
+        font-size: clamp(24px, 2.1vw, 32px);
+        font-weight: 900;
+        letter-spacing: -0.066em;
+        white-space: nowrap;
+        color: #13483a;
+      }
+      .logo .mark {
+        width: clamp(45px, 4vw, 57px);
+        height: auto;
+      }
+      .logo .young {
+        color: var(--green);
+      }
+      .guide {
+        gap: 7px;
+        font-size: 16px;
+        border: 1px solid #dddccd;
+        border-radius: 28px;
+        color: #435e52;
+        background: #fffdf6b8;
+        padding: 11px 16px;
+        min-height: 46px;
+      }
+      .guide .ic {
+        width: 21px;
+        height: 21px;
+      }
+      .steps {
+        gap: clamp(6px, 1vw, 16px);
+        justify-content: center;
+      }
+      .step {
+        gap: 8px;
+        font-size: clamp(16px, 1.3vw, 18px);
+        white-space: nowrap;
+        color: #6a776b;
+        min-height: 46px;
+        letter-spacing: -0.045em;
+      }
+      .num {
+        position: relative;
+        flex-shrink: 0;
+        width: 31px;
+        height: 31px;
+        justify-content: center;
+        font-size: 16px;
+        font-variant-numeric: tabular-nums;
+        border: 1.5px solid #dbdecf;
+        background: #fffdf8;
+        border-radius: 50%;
+        color: #698075;
+        font-family: ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
+      }
+      .step.done .num {
+        background: #d8eee2;
+        color: #19765a;
+        border-color: #b9e2c9;
+      }
+      .step[aria-current] {
+        font-weight: 850;
+        color: var(--green);
+      }
+      .step[aria-current] .num {
+        background: var(--green);
+        border-color: var(--green);
+        color: white;
+        box-shadow: 0 0 0 4px #daeee0;
+      }
+      .dash {
+        width: clamp(12px, 1.7vw, 23px);
+        border-top: 2px dashed #c9cebb;
+        height: 0;
+      }
+      .sheet {
+        background: var(--paper);
+        border: 1px solid #e7e3d2;
+        border-radius: 34px;
+        display: grid;
+        grid-template-columns: 48% minmax(0, 1fr);
+        box-shadow:
+          0 3px 0 #e9e5d4,
+          0 10px 30px #71652c0a;
+        position: relative;
+      }
+      .picture {
+        margin: 13px 0 13px 13px;
+        border-radius: 23px;
+        overflow: hidden;
+        position: relative;
+        display: grid;
+        place-items: center;
+        aspect-ratio: 6/5;
+        width: calc(100% - 13px);
+        min-height: calc(100% - 26px);
+        background: #e7f4e4;
+      }
+      .sheet:not(.stage-writing) > .picture {
+        min-height: 0;
+        align-self: center;
+        background: #96dfe4;
+      }
+      .picture > svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        position: absolute;
+        inset: 0;
+        max-width: none;
+      }
+      #klg-scene {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 6/5;
+        overflow: hidden;
+        border-radius: inherit;
+      }
+      .page {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: clamp(29px, 3.1vw, 48px) var(--rightpad);
+      }
+      .tag {
+        gap: 8px;
+        font-size: 17px;
+        color: var(--green);
+        font-weight: 800;
+        letter-spacing: -0.026em;
+      }
+      .tag .ic {
+        width: 22px;
+        height: 22px;
+      }
+      .smalltime {
+        color: #697a6e;
+        font-weight: 600;
+        font-size: 16px;
+        gap: 5px;
+      }
+      .tag .smalltime::before {
+        content: "";
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: #98afa0;
+        margin: 0 6px;
+      }
+      h1 {
+        font-weight: 850;
+        font-size: clamp(32px, 3.38vw, 47px);
+        letter-spacing: -0.055em;
+        line-height: 1.25;
+        margin: 12px 0 9px;
+        text-wrap: balance;
+      }
+      h1 .accent {
+        position: relative;
+        isolation: isolate;
+        white-space: nowrap;
+      }
+      h1 .accent::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        height: 0.31em;
+        left: -0.03em;
+        right: -0.03em;
+        bottom: 0.05em;
+        background: #ffdf75;
+        transform: rotate(-1.6deg);
+        border-radius: 36% 18% 28% 14%;
+      }
+      .tips {
+        font-size: clamp(17px, 1.41vw, 20px);
+        font-weight: 500;
+        line-height: 1.52;
+        letter-spacing: -0.025em;
+        color: #536c61;
+        gap: 7px;
+      }
+      .tips .ic {
+        color: var(--green);
+        width: 21px;
+        height: 21px;
+      }
+      .read-lines {
+        display: grid;
+        margin: clamp(18px, 2vw, 32px) 0;
+        gap: clamp(9px, 0.9vw, 15px);
+      }
+      .listenrow {
+        gap: clamp(11px, 1.3vw, 20px);
+        min-width: 0;
+      }
+      .listen {
+        height: 44px;
+        width: 44px;
+        flex-shrink: 0;
+        color: var(--green);
+        background: #e4f4ea;
+        border-radius: 50%;
+        justify-content: center;
+        font-size: 18px;
+      }
+      .words {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0 0.18em;
+        font-size: clamp(24px, 2.22vw, 32px);
+        color: #183b35;
+      }
+      .word {
+        font-weight: 675;
+        letter-spacing: -0.033em;
+        background: none;
+        border-radius: 9px;
+        min-height: 48px;
+        padding: 0.13em 0.09em 0.22em;
+        position: relative;
+        justify-content: center;
+      }
+      .word::after {
+        content: "";
+        position: absolute;
+        left: 0.13em;
+        right: 0.13em;
+        bottom: 0.12em;
+        border-bottom: 2px dotted #94b7a6;
+      }
+      .word.talking,
+      .word:active {
+        background: #ffe086;
+        color: #223820;
+        box-shadow: 0 2px 0 #efbd47;
+      }
+      .word.talking::after,
+      .word:active::after {
+        opacity: 0;
+      }
+      .line-active .word {
+        background: #fff0b8;
+      }
+      .actionset {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .audio-controls {
+        border-top: 1px solid var(--rule);
+        padding-top: clamp(17px, 1.6vw, 23px);
+      }
+      .pill,
+      .back,
+      .next,
+      .hint,
+      .choice,
+      .rating {
+        justify-content: center;
+        gap: 8px;
+        font-size: 18px;
+        border-radius: 16px;
+        min-height: 48px;
+        padding: 10px 16px;
+        border: 1.5px solid #dbe5db;
+        background: var(--paper);
+        color: #30584a;
+      }
+      .pill.primary {
+        background: #e1f4e9;
+        color: #05694e;
+        border-color: transparent;
+      }
+      .pill[aria-pressed="true"],
+      .hint[aria-expanded="true"] {
+        background: #fff2c6;
+        color: #714909;
+        border-color: #eac469;
+      }
+      .listen.talking,
+      .pill.talking,
+      .pill.is-playing {
+        background: var(--green) !important;
+        border-color: var(--green) !important;
+        color: white !important;
+      }
+      .bar {
+        justify-content: space-between;
+        margin: clamp(20px, 2.2vw, 30px) 4px 0;
+        gap: 14px;
+      }
+      .next,
+      .back {
+        min-width: 150px;
+        min-height: 58px;
+        gap: 14px;
+        padding: 13px 23px;
+        border-radius: 19px;
+        font-size: 21px;
+        line-height: 1.3;
+        font-weight: 800;
+      }
+      .next {
+        background: var(--green);
+        color: white;
+        border: 0;
+        box-shadow: 0 4px 0 #084e3d;
+      }
+      .next:active:not(:disabled) {
+        box-shadow: 0 2px 0 #084e3d;
+      }
+      .back {
+        min-width: auto;
+        gap: 8px;
+        background: transparent;
+        border: 1px solid #ccd5c7;
+        font-size: 18px;
+        padding: 11px 17px;
+        min-height: 51px;
+      }
+      .next .ic,
+      .back .ic {
+        width: 24px;
+        height: 24px;
+      }
+      .stat {
+        gap: 7px;
+        font-size: 17px;
+        font-weight: 650;
+        color: #60736a;
+        letter-spacing: -0.035em;
+      }
+      .stat .ic {
+        color: #6e8e71;
+      }
+      .stat strong {
+        font: inherit;
+        color: var(--ink);
+      }
+      .notice {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9;
+        background: #214638;
+        color: white;
+        padding: 12px 18px;
+        border-radius: 14px;
+        max-width: 90vw;
+        width: max-content;
+        font-weight: 650;
+        box-shadow: 0 4px 20px #1c4b3430;
+      }
+      .notice:empty {
+        display: none;
+      }
+      dialog {
+        border: none;
+        background: var(--paper);
+        color: var(--ink);
+        margin: auto;
+        width: min(525px, 92vw);
+        padding: 26px 30px 30px;
+        border-radius: 26px;
+        box-shadow: 0 28px 88px #183b3538;
+        max-height: 85dvh;
+      }
+      dialog::backdrop {
+        background: #193f3770;
+        backdrop-filter: blur(4px);
+      }
+      .modal-head {
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 12px;
+      }
+      .modal-head h2 {
+        font-size: 27px;
+        letter-spacing: -0.04em;
+      }
+      .close {
+        width: 44px;
+        height: 44px;
+        background: #f0f4eb;
+        color: var(--ink);
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+      }
+      .guide-row {
+        gap: 14px;
+        align-items: flex-start;
+        padding: 15px 0;
+        border-top: 1px solid var(--rule);
+      }
+      .guide-row .ic {
+        margin-top: 3px;
+        color: var(--green);
+        width: 24px;
+        height: 24px;
+      }
+      .guide-row p {
+        font-size: 17px;
+        color: #49685b;
+      }
+      .guide-row strong {
+        display: block;
+        font-size: 19px;
+        color: var(--ink);
+        margin-bottom: 4px;
+      }
+    </style>
+    <style>
+      .sheet.activity {
+        min-height: 450px;
+      }
+      .sheet.panel {
+        padding: clamp(24px, 3.2vw, 50px);
+        grid-template-columns: 1fr;
+        align-content: center;
+        justify-items: center;
+        text-align: center;
+        min-height: 480px;
+      }
+      .panel .tag,
+      .panel .tips {
+        justify-content: center;
+      }
+      .panel h1 {
+        font-size: clamp(30px, 3.1vw, 43px);
+      }
+      .panel .tips {
+        margin: 4px 0 21px;
+      }
+      .panel h1 .listen,
+      .page h1 .listen {
+        display: inline-flex;
+        vertical-align: middle;
+        margin-left: 10px;
+      }
+      .choices {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        width: 100%;
+        margin-top: 23px;
+      }
+      .choice {
+        position: relative;
+        flex-direction: column;
+        border: 2px solid #e0e6d8;
+        background: #fffcf0;
+        border-radius: 23px;
+        gap: 9px;
+        padding: 14px;
+        font-size: 21px;
+        letter-spacing: -0.035em;
+        font-weight: 800;
+        color: var(--ink);
+      }
+      .choice svg:not(.ic) {
+        width: 100%;
+        height: auto;
+      }
+      .choice.flower svg:not(.ic) {
+        max-width: 133px;
+      }
+      .choice.good,
+      .rating[aria-pressed="true"],
+      .answer.good {
+        background: #e5f6e9;
+        border-color: #4b9b70;
+        color: #105c43;
+      }
+      .choice.retry,
+      .answer.retry {
+        background: #fff3d5;
+        border-color: #dba943;
+        color: #6a470d;
+      }
+      .choice .check {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        color: var(--paper);
+        background: var(--green);
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        padding: 4px;
+      }
+      .windows {
+        max-width: 705px;
+        margin-top: 4px;
+        gap: clamp(15px, 2.6vw, 33px);
+      }
+      .windows .choice {
+        padding: 12px 12px 17px;
+        background: #f4f6e7;
+      }
+      .windows .choice.good {
+        background: #e1f4e6;
+      }
+      .windows .choice.retry {
+        background: #fff3d5;
+      }
+      .response {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin-top: 17px;
+        font-size: 19px;
+        line-height: 1.53;
+        color: var(--green);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+      .response.try {
+        color: var(--brown);
+      }
+      .response .ic {
+        flex-shrink: 0;
+      }
+      .response .listen {
+        margin-left: 8px;
+      }
+      .hint {
+        padding: 11px 14px;
+        font-size: 17px;
+        color: #655222;
+        background: #fff8df;
+        border-color: #f3dc92;
+      }
+      .sm {
+        font-size: 16px;
+        color: var(--soft);
+        font-weight: 500;
+        line-height: 1.6;
+        letter-spacing: -0.025em;
+      }
+      .answer {
+        min-height: 52px;
+        padding: 8px 24px;
+        color: #1e644d;
+        background: #f2f8ec;
+        border: 2px solid #d6e7d7;
+        border-radius: 18px;
+        font-size: 23px;
+      }
+      .prompt {
+        font-size: clamp(21px, 1.8vw, 27px);
+        color: var(--ink);
+        margin: 20px 0 12px;
+        line-height: 1.45;
+        letter-spacing: -0.04em;
+      }
+      .grown {
+        border-radius: 20px;
+        background: #f4f7ee;
+        padding: 16px 18px;
+        margin-top: 14px;
+      }
+      .grown .words {
+        font-size: clamp(23px, 2.05vw, 30px);
+      }
+      .grown .word.new {
+        color: #0b7454;
+        background: #ffeb96;
+      }
+      .grown .listen {
+        background: #fff;
+        color: var(--green);
+      }
+      .grown .listen.talking {
+        background: var(--green);
+        color: white;
+      }
+      .grown .listenrow + .listenrow {
+        margin-top: 8px;
+      }
+      .stage-writing .picture {
+        background: #f8efd8;
+      }
+      .stage-writing .picture > svg {
+        width: 94%;
+        height: 94%;
+        margin: auto;
+      }
+      #work-actions {
+        margin-top: 22px;
+        gap: 12px;
+      }
+      .prompt.speak .word {
+        display: inline-flex;
+        padding: 0.17em 0.03em;
+        white-space: nowrap;
+        vertical-align: baseline;
+        min-height: 42px;
+      }
+      .prompt.speak .word.headline::after {
+        display: block;
+        bottom: 0.07em;
+      }
+      .prompt.speak .accent {
+        font-weight: 800;
+      }
+      .prompt.speak .accent .word {
+        box-shadow: inset 0 -0.47em #ffedab;
+      }
+      .prompt.speak {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .student-help {
+        margin-top: 20px;
+        padding: 17px;
+        background: #fbf6e4;
+        border-radius: 18px;
+      }
+      .student-help .words {
+        font-size: clamp(21px, 1.95vw, 29px);
+      }
+      .student-help .listen {
+        background: white;
+      }
+      .student-help .listen.talking {
+        background: var(--green);
+      }
+      .student-help .actionset {
+        margin-top: 15px;
+      }
+      .rating {
+        border-width: 2px;
+        text-align: left;
+        padding: 14px;
+        font-size: 19px;
+        background: #fafaf2;
+        border-color: #e1e5d6;
+        gap: 7px;
+      }
+      .ratings {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin: 17px 0;
+      }
+      .parent-note {
+        padding: 16px 19px;
+        border-radius: 18px;
+        margin-top: 19px;
+        background: #f6f6e9;
+        line-height: 1.6;
+        color: #385c4c;
+        font-size: 17px;
+      }
+      .parent-note p + p {
+        margin-top: 8px;
+      }
+      .parent-note .ic {
+        display: inline-block;
+        vertical-align: middle;
+        margin-right: 6px;
+      }
+      .review-art {
+        display: grid;
+        place-items: center;
+        background: #f1f8e9;
+        margin: 13px 0 13px 13px;
+        border-radius: 23px;
+        padding: 28px;
+        text-align: center;
+        align-content: center;
+      }
+      .review-art svg:not(.ic) {
+        width: min(80%, 280px);
+        height: auto;
+      }
+      .review-art h2 {
+        margin: 12px auto;
+        font-size: clamp(24px, 2.25vw, 34px);
+        line-height: 1.4;
+        max-width: 14em;
+        letter-spacing: -0.04em;
+      }
+      .review-art p {
+        font-size: 18px;
+        font-weight: 500;
+        color: #496658;
+      }
+      .assess .page h1 {
+        font-size: clamp(28px, 2.6vw, 40px);
+      }
+      .record {
+        margin-top: 20px;
+        border-top: 1px solid var(--rule);
+        padding-top: 16px;
+        max-width: 680px;
+        width: 100%;
+      }
+      .record > p {
+        font-size: 19px;
+        margin-bottom: 8px;
+        font-weight: 750;
+      }
+      .record .words {
+        justify-content: center;
+        gap: 8px 14px;
+        font-size: 23px;
+      }
+      .summary-mark {
+        width: 160px;
+        margin: 0 auto 10px;
+      }
+      .summary-mark svg {
+        width: 100%;
+      }
+      .summary-text {
+        font-size: 20px;
+        line-height: 1.65;
+        font-weight: 600;
+        color: #30584a;
+        margin: 6px auto;
+      }
+      .summary-text p + p {
+        margin-top: 6px;
+      }
+      .actionset.revisit {
+        margin-top: 16px;
+        justify-content: center;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .edge {
+        position: fixed;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.8;
+      }
+      .edge.left {
+        left: -14px;
+        bottom: -12px;
+        width: clamp(85px, 11vw, 175px);
+      }
+      .edge.right {
+        right: -20px;
+        bottom: -2px;
+        width: clamp(96px, 12vw, 195px);
+        transform: scaleX(-1);
+      }
+      @media (hover: hover) {
+        button:not(:disabled):is(.listen, .guide, .back, .pill, .rating, .close, .answer):hover {
+          background: #d5efe2;
+          color: var(--deep);
+          border-color: #9bbda7;
+        }
+        .step:hover {
+          color: var(--green);
+        }
+        .step:hover .num {
+          border-color: #62ac86;
+        }
+        .next:hover {
+          background: #006952;
+        }
+        .word:not(.talking):hover,
+        .hint:hover {
+          background: #fff0bc;
+        }
+        .choice:hover {
+          border-color: #77b891;
+          transform: translateY(-2px);
+        }
+      }
+      @media (min-width: 1150px) and (min-height: 850px) {
+        .masthead {
+          min-height: 125px;
+        }
+        .sheet {
+          margin-top: min(3vh, 35px);
+        }
+      }
+      @media (max-width: 1140px) {
+        :root {
+          --gutter: 3vw;
+          --rightpad: 3.1vw;
+        }
+        .masthead {
+          gap: 10px;
+          min-height: 92px;
+        }
+        .step {
+          gap: 6px;
+        }
+        .steps {
+          gap: 9px;
+        }
+        .guide {
+          padding: 10px 13px;
+        }
+        .actionset {
+          gap: 8px;
+        }
+        .pill {
+          gap: 6px;
+          padding: 10px 13px;
+          font-size: 17px;
+        }
+        .edge {
+          opacity: 0.43;
+        }
+        .words {
+          font-size: 2.32vw;
+        }
+      }
+      @media (max-width: 1000px) {
+        .steps {
+          gap: 7px;
+        }
+        .step {
+          gap: 5px;
+          font-size: 16px;
+        }
+        .num {
+          width: 28px;
+          height: 28px;
+          font-size: 15px;
+        }
+        .dash {
+          width: 10px;
+        }
+        .guide {
+          font-size: 15px;
+          gap: 5px;
+        }
+        .page {
+          padding: 27px 2.7vw;
+        }
+        .sheet {
+          grid-template-columns: 46% minmax(0, 1fr);
+        }
+        .picture {
+          margin: 11px 0 11px 11px;
+          width: calc(100% - 11px);
+          min-height: calc(100% - 22px);
+        }
+        .listen {
+          width: 40px;
+          height: 40px;
+        }
+        .listenrow {
+          gap: 10px;
+        }
+        .words {
+          font-size: 2.46vw;
+        }
+        .word {
+          min-height: 43px;
+        }
+        .read-lines {
+          gap: 8px;
+          margin: 17px 0;
+        }
+        .next {
+          font-size: 20px;
+        }
+        .pill {
+          padding: 10px 12px;
+          gap: 5px;
+          font-size: 16px;
+        }
+        .grown {
+          padding: 12px;
+        }
+        .grown .words {
+          font-size: 2.25vw;
+        }
+      }
+      @media (max-width: 900px) {
+        :root {
+          --gutter: 2.6vw;
+        }
+        .masthead {
+          flex-wrap: wrap;
+          padding: 15px 0 12px;
+          gap: 8px;
+        }
+        .steps {
+          order: 3;
+          width: 100%;
+          justify-content: center;
+          gap: 15px;
+        }
+        .step {
+          gap: 7px;
+        }
+        .dash {
+          width: 20px;
+        }
+        .num {
+          width: 28px;
+          height: 28px;
+        }
+        .logo {
+          font-size: 25px;
+        }
+        .logo .mark {
+          width: 42px;
+        }
+        .guide {
+          min-height: 41px;
+        }
+        .sheet {
+          grid-template-columns: 44% minmax(0, 1fr);
+          border-radius: 26px;
+        }
+        .picture {
+          border-radius: 18px;
+        }
+        .pill {
+          font-size: 16px;
+          padding: 9px 11px;
+        }
+        .audio-controls {
+          gap: 6px;
+        }
+        .tag {
+          font-size: 16px;
+        }
+        .tips {
+          font-size: 16px;
+        }
+        h1 {
+          font-size: 3.62vw;
+        }
+        .words {
+          font-size: 2.56vw;
+        }
+        .choice {
+          padding: 10px;
+        }
+        .actionset .pill .ic {
+          width: 20px;
+          height: 20px;
+        }
+        .edge {
+          display: none;
+        }
+      }
+      @media (max-width: 760px) {
+        :root {
+          --gutter: clamp(10px, 3.6vw, 25px);
+        }
+        .frame {
+          max-width: 565px;
+          padding-bottom: calc(22px + env(safe-area-inset-bottom));
+        }
+        .masthead {
+          padding: 11px 1px 10px;
+          gap: 4px 8px;
+        }
+        .logo {
+          gap: 6px;
+          font-size: 23px;
+        }
+        .logo .mark {
+          width: 40px;
+        }
+        .guide {
+          font-size: 14px;
+          min-height: 40px;
+          padding: 8px 12px;
+        }
+        .guide .ic {
+          width: 18px;
+          height: 18px;
+        }
+        .steps {
+          justify-content: space-between;
+          gap: 3px;
+          margin-top: 3px;
+        }
+        .step {
+          font-size: 15px;
+          gap: 6px;
+          min-height: 44px;
+          padding: 0 2px;
+        }
+        .num {
+          width: 25px;
+          height: 25px;
+          font-size: 14px;
+        }
+        .dash {
+          width: 9px;
+          min-width: 3px;
+          flex-shrink: 1;
+        }
+        .sheet {
+          grid-template-columns: minmax(0, 1fr);
+          border-radius: 25px;
+        }
+        .sheet.panel {
+          padding: 25px 17px;
+          min-height: 0;
+        }
+        .sheet.activity {
+          min-height: 0;
+        }
+        .picture,
+        .stage-writing .picture {
+          margin: 9px auto 0;
+          width: min(100% - 18px, 420px);
+          border-radius: 18px;
+          aspect-ratio: 6/5;
+          min-height: 0;
+        }
+        .review-art {
+          margin: 9px 9px 0;
+          padding: 17px;
+          border-radius: 19px;
+        }
+        .review-art svg:not(.ic) {
+          max-width: 138px;
+        }
+        .review-art h2 {
+          font-size: 23px;
+          margin: 5px 0;
+        }
+        .review-art p {
+          font-size: 16px;
+        }
+        .page {
+          padding: 21px clamp(14px, 4.5vw, 26px) 23px;
+        }
+        .tag {
+          font-size: 15px;
+          gap: 6px;
+        }
+        .tag .ic {
+          width: 19px;
+          height: 19px;
+        }
+        .smalltime {
+          font-size: 14px;
+        }
+        h1,
+        .panel h1,
+        .assess .page h1 {
+          font-size: clamp(25px, 6.9vw, 35px);
+          margin: 7px 0;
+        }
+        .tips {
+          font-size: clamp(15px, 4vw, 18px);
+          gap: 6px;
+        }
+        .tips .ic {
+          width: 18px;
+          height: 18px;
+        }
+        .words {
+          font-size: clamp(19px, 4.59vw, 26px);
+          gap: 0 0.12em;
+        }
+        .listenrow {
+          gap: 8px;
+        }
+        .word {
+          min-height: 42px;
+          padding: 0.1em 0.06em 0.22em;
+        }
+        .read-lines {
+          gap: 7px;
+          margin: 13px 0 17px;
+        }
+        .audio-controls {
+          padding-top: 16px;
+          justify-content: space-between;
+          gap: 7px;
+        }
+        .audio-controls .pill {
+          flex: 1 0 auto;
+          padding: 10px 8px;
+          font-size: 16px;
+          min-height: 45px;
+        }
+        .listen {
+          width: 40px;
+          height: 40px;
+        }
+        .bar {
+          margin: 19px 0 0;
+          gap: 8px;
+        }
+        .stat {
+          font-size: 15px;
+          gap: 5px;
+        }
+        .back,
+        .next {
+          min-height: 49px;
+          gap: 6px;
+          font-size: 17px;
+          padding: 11px 14px;
+          border-radius: 15px;
+          min-width: 0;
+        }
+        .next .ic,
+        .back .ic {
+          width: 20px;
+          height: 20px;
+        }
+        .choice {
+          font-size: 18px;
+        }
+        .choice.flower svg:not(.ic) {
+          max-width: 100px;
+        }
+        .windows {
+          gap: 10px;
+          margin-top: 0;
+        }
+        .windows .choice {
+          padding: 7px 5px 12px;
+          border-radius: 17px;
+        }
+        .choice .check {
+          top: 6px;
+          right: 6px;
+        }
+        .choices {
+          margin-top: 14px;
+        }
+        .response {
+          font-size: 17px;
+          margin-top: 14px;
+        }
+        .grown .words,
+        .student-help .words {
+          font-size: clamp(19px, 4.95vw, 25px);
+        }
+        .answer {
+          font-size: 21px;
+          padding: 10px 20px;
+        }
+        .prompt {
+          font-size: 21px;
+        }
+        .rating {
+          font-size: 17px;
+          padding: 11px 8px;
+        }
+        .parent-note {
+          font-size: 16px;
+          padding: 13px;
+        }
+        .summary-mark {
+          width: 130px;
+        }
+        .summary-text {
+          font-size: 17px;
+        }
+        .record .words {
+          font-size: 20px;
+        }
+        dialog {
+          padding: 19px;
+        }
+      }
+      @media (max-width: 475px) {
+        .steps {
+          gap: 1px;
+        }
+        .step {
+          flex-direction: column;
+          gap: 5px;
+          font-size: 14px;
+          min-width: 47px;
+          padding: 5px 0 0;
+        }
+        .dash {
+          width: 5vw;
+          margin-bottom: 20px;
+        }
+        .num {
+          width: 26px;
+          height: 26px;
+        }
+        .picture {
+          width: min(100% - 18px, 360px);
+        }
+      }
+      @media (max-width: 475px) and (max-height: 875px) {
+        .first .page {
+          padding-top: 15px;
+          padding-bottom: 15px;
+        }
+        .first .read-lines {
+          margin: 9px 0 12px;
+          gap: 6px;
+        }
+        .first .audio-controls {
+          padding-top: 12px;
+        }
+        .first + .bar {
+          margin-top: 14px;
+        }
+      }
+      @media (max-width: 390px) {
+        .audio-controls .pill {
+          font-size: 15px;
+          padding: 10px 7px;
+        }
+        .audio-controls .pill .ic {
+          width: 18px;
+          height: 18px;
+        }
+        .audio-controls {
+          gap: 5px;
+        }
+        .stat {
+          font-size: 14px;
+        }
+        .back,
+        .next {
+          font-size: 16px;
+          padding: 10px 12px;
+        }
+      }
+      @media (max-width: 369px) {
+        .dash {
+          width: 3.5vw;
+        }
+        .audio-controls .again-text {
+          display: none;
+        }
+        .audio-controls .again {
+          flex: 0 0 42px;
+        }
+        .audio-controls .pill {
+          font-size: 15px;
+        }
+        .words {
+          font-size: 20px;
+        }
+        .word {
+          min-height: 41px;
+        }
+        .listenrow {
+          align-items: flex-start;
+        }
+        .stat {
+          font-size: 13px;
+        }
+        .logo {
+          font-size: 21px;
+        }
+        .next,
+        .back {
+          font-size: 16px;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .talking:not(.word) .ic,
+        .is-playing .ic {
+          animation: pulse 1s ease-in-out infinite;
+        }
+        .stamp {
+          animation: bloom 0.36s ease-out both;
+        }
+        @keyframes pulse {
+          50% {
+            transform: scale(0.85);
+            opacity: 0.7;
+          }
+        }
+        @keyframes bloom {
+          from {
+            opacity: 0;
+            transform: translateY(8px) scale(0.93);
+          }
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+      .word.headline {
+        display: inline-flex;
+        padding: 0;
+        font-weight: inherit;
+        letter-spacing: inherit;
+        border-radius: 0.18em;
+        min-height: 0;
+        line-height: inherit;
+        vertical-align: baseline;
+      }
+      .word.headline::after {
+        display: none;
+      }
+      .parent-note details {
+        margin-top: 10px;
+      }
+      .parent-note summary {
+        color: var(--green);
+        cursor: pointer;
+        font-weight: 750;
+      }
+      .parent-note .listenrow {
+        margin-top: 9px;
+      }
+      .parent-note .words {
+        font-size: clamp(17px, 1.7vw, 22px);
+      }
+      .parent-note .listen {
+        background: white;
+      }
+      .parent-note .listen.talking {
+        background: var(--green);
+      }
+    </style>
+  </head>
+  <body>
+    <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-book" viewBox="0 0 24 24">
+        <path d="M12 6C9.5 4 5.6 3.4 2 4.5v14.2c3.1-1.1 7.1-.6 10 1.4 2.9-2 6.9-2.5 10-1.4V4.5c-3.6-1.1-7.5-.5-10 1.5v14" />
+        <path d="M5.4 8.2c1.3-.1 2.4.1 3.5.6M15 8.8c1.3-.5 2.4-.7 3.5-.6" />
+      </symbol>
+      <symbol id="i-family" viewBox="0 0 24 24">
+        <circle cx="8.6" cy="6" r="3.5" />
+        <path d="M2 20v-2.8c0-3.3 2.9-5.6 6.6-5.6 1 0 2.3.2 3.1.7M12 20v-1.4c0-2.2 2.3-3.9 5-3.9s5 1.7 5 3.9V20" />
+        <circle cx="17" cy="10.1" r="2.7" />
+      </symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7" stroke-width="2.4" /></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5m6 7-7-7 7-7" stroke-width="2.4" /></symbol>
+      <symbol id="i-time" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.2" />
+        <path d="M12 6.5V12l3.5 2" />
+      </symbol>
+      <symbol id="i-speaker" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M2.4 9h4.1l5-4.5v15L6.5 15H2.4z" stroke-width="1.5" />
+        <path d="M15 8.4a5 5 0 0 1 0 7.2m3-10.2a9 9 0 0 1 0 13.2" stroke-width="2.15" />
+      </symbol>
+      <symbol id="i-touch" viewBox="0 0 24 24">
+        <path
+          d="M7.2 9a5.1 5.1 0 1 1 9.5 0M10 14V7a1.8 1.8 0 1 1 3.6 0v4.3l5.1 1.1c1.7.4 2.5 1.5 2.2 3.4L19.7 22h-9.5l-5.3-6.2c-1.3-1.7.6-3.7 2.4-2.7l2.7 1.8"
+        />
+      </symbol>
+      <symbol id="i-slow" viewBox="0 0 26 24">
+        <path
+          d="M2 14c1-5.6 3.6-8.5 8.3-8.5 4.5 0 7.1 3.6 7.4 8.6H2zM3 14.2c0 2.4 3.5 3.8 7.8 3.8s8-1 9.2-4.2c6.5.3 6.2-8.2.5-7.2-2 .4-3.2 1.7-3.2 4.4M7.2 18l-.5 2.1m8-2.2.5 2.2M2.2 14l-1.1-1.2"
+        />
+        <path stroke-width="2.2" d="M21.6 9.2h.1" />
+      </symbol>
+      <symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 4v6.5h6.5M3.5 10a8.7 8.7 0 1 1 1.3 7" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <path d="M6 4.8c0-1 1-1.5 1.8-1l12 7.2a1.2 1.2 0 0 1 0 2l-12 7.2c-.8.5-1.8 0-1.8-1z" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor" stroke="none" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5 9.7 18 20 6" stroke-width="2.7" /></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24">
+        <path d="m5 14.5 12-12a1.4 1.4 0 0 1 2 0l2.5 2.6a1.4 1.4 0 0 1 0 2l-12 12L3 21zM5.5 14.5l4 4M15 5l4 4m-5 12h7" />
+      </symbol>
+      <symbol id="i-sprout" viewBox="0 0 24 24">
+        <path d="M4 21h16M12 21c1-7-1-13 9-16 0 5-3 8.4-8.5 8.4M11.6 16C5.7 16 3 12.9 2.5 8.4c6.8-.3 9.5 3.4 9.1 7.6z" />
+      </symbol>
+      <symbol id="i-flower" viewBox="0 0 24 24">
+        <path
+          d="M8.7 6.2C9 1 15 1 15.4 6.2c5.1-1.8 7.8 3.8 3.7 6.4 3.6 3.8-.8 8.5-4.4 5.8-1.6 4.5-7.8 3-7.1-2-5.5.5-6.7-5.1-2.5-7.1-1.4-3.2 1.1-4.8 3.6-3.1z"
+        />
+        <circle cx="12" cy="11.7" r="2.4" />
+      </symbol>
+      <symbol id="i-hint" viewBox="0 0 24 24"><path d="M9 17v-1.8a7 7 0 1 1 6 0V17H9zm.8 3.5h4.4M12 17v-5m-2-2 2 2 2-2" /></symbol>
+      <symbol id="i-note" viewBox="0 0 24 24">
+        <rect x="4.5" y="2.5" width="16" height="19" rx="2.2" />
+        <path d="M2 7h5m-5 5h5m-5 5h5M10 8h7m-7 4h6" />
+      </symbol>
+      <symbol id="edge-herb" viewBox="0 0 155 175">
+        <g fill="none" stroke="#adc796" stroke-width="3.6" stroke-linecap="round"><path d="M11 175Q57 136 48 58M46 174q12-22 69-42" /></g>
+        <path
+          fill="#c1d69e"
+          d="M43 135Q-1 126 3 84Q42 90 43 135M52 102Q82 100 87 66Q54 67 52 102M48 76Q15 42 33 12Q53 24 48 76M83 146Q109 167 134 145Q115 127 83 146"
+        />
+        <path fill="#afc88e" d="M71 152Q53 121 67 107Q84 115 71 152M102 138Q105 109 137 111Q129 132 102 138" />
+        <circle cx="115" cy="93" r="4" fill="#f4c553" />
+        <circle cx="97" cy="112" r="2.8" fill="#e8ac48" />
+      </symbol>
+    </svg>
+    <svg aria-hidden="true" class="edge left" viewBox="0 0 155 175"><use href="#edge-herb" /></svg>
+    <svg aria-hidden="true" class="edge right" viewBox="0 0 155 175"><use href="#edge-herb" /></svg>
+    <div class="frame">
+      <header class="masthead">
+        <div class="logo" aria-label="한글쑥쑥">
+          <svg class="mark" aria-hidden="true" viewBox="0 0 60 58" fill="none">
+            <path d="M4 25Q16 23 30 33Q44 23 56 25V50Q44 49 30 56Q16 49 4 50Z" fill="#10775e" />
+            <path
+              d="M8 20Q21 20 30 29Q40 20 52 20V45Q40 45 30 52Q20 45 8 45Z"
+              fill="#fffdf3"
+              stroke="#19674f"
+              stroke-width="2.6"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M30 29V51M13 29q7 1 11 4m-11 4q7 1 11 4m22-12q-7 1-11 4m11 4q-7 1-11 4"
+              stroke="#70b592"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            />
+            <path d="M30 28Q27 15 35 10" stroke="#19674f" stroke-width="3" stroke-linecap="round" />
+            <path d="M30 19C30 8 24 4 13 6q2 13 17 13" fill="#81b749" />
+            <path d="M31 15Q29 1 46 1Q47 14 31 15" fill="#269c62" />
+            <circle cx="52.5" cy="11.5" r="4.6" fill="#f5b428" />
+          </svg>
+          <span>한글<span class="young">쑥쑥</span></span>
+        </div>
+        <nav id="steps" class="steps" aria-label="오늘의 학습 단계"></nav>
+        <button id="guide-open" class="guide" aria-haspopup="dialog">
+          <svg class="ic" aria-hidden="true"><use href="#i-family" /></svg>보호자 안내
+        </button>
+      </header>
+      <main id="lesson"></main>
+    </div>
+    <dialog id="guide" aria-labelledby="guide-heading">
+      <div class="modal-head">
+        <h2 id="guide-heading">보호자 안내</h2>
+        <button class="close" aria-label="안내 닫기" id="guide-close">
+          <svg class="ic" aria-hidden="true"><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <div class="guide-row">
+        <svg class="ic" aria-hidden="true"><use href="#i-time" /></svg>
+        <p>
+          <strong>오늘은 약 15분이에요</strong>공책과 연필을 준비해 주세요. 이야기 4분, 낱말 2분, 문장 2분, 공책 쓰기 5분, 함께 확인하기 2분으로
+          진행해요. 아이의 속도에 맞춰 쉬어 가도 좋아요.
+        </p>
+      </div>
+      <div class="guide-row">
+        <svg class="ic" aria-hidden="true"><use href="#i-speaker" /></svg>
+        <p>
+          <strong>먼저 혼자 읽을 시간을 주세요</strong>막히면 낱말을 눌러 천천히 들어요. 문장 앞의 소리 버튼으로 한 문장씩 듣고 다시 읽을 수 있어요.
+        </p>
+      </div>
+      <div class="guide-row">
+        <svg class="ic" aria-hidden="true"><use href="#i-pencil" /></svg>
+        <p>
+          <strong>아이의 문장을 들어 주세요</strong>아이가 그림을 보고 먼저 말한 뒤 종이에 직접 써요. 표현이 달라도 뜻이 잘 통하면 충분해요. 잘 쓴
+          부분을 먼저 짚고, 고칠 곳이 있다면 한 군데만 함께 살펴보세요.
+        </p>
+      </div>
+      <div class="guide-row">
+        <svg class="ic" aria-hidden="true"><use href="#i-family" /></svg>
+        <p>
+          <strong>마지막 2분은 함께해 주세요</strong>손글씨는 자동으로 채점하지 않아요. 아이가 받은 도움을 확인해 주세요. 기록은 이 화면에서만
+          유지되고, 새로고침하거나 창을 닫으면 사라져요.
+        </p>
+      </div>
+    </dialog>
+    <p id="notice" class="notice" role="status"></p>
+    <template id="garden"
+      ><svg
+        id="klg-scene"
+        xmlns="http://www.w3.org/2000/svg"
+        xmlns:xlink="http://www.w3.org/1999/xlink"
+        role="img"
+        aria-label="햇살이 드는 마당에 빨간 꽃과 노란 꽃이 피었어요. 파란 나비가 노란 꽃에 앉아 있어요."
+        viewBox="0 0 720 600"
+        width="100%"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+      >
+        <style>
+          @media (prefers-reduced-motion: no-preference) {
+            #klg-scene .klg-wings {
+              animation: klg-flutter 6s ease-in-out infinite;
+              transform-origin: 0px 0px;
+            }
+            #klg-scene .klg-sparkles {
+              animation: klg-shine 3.5s ease-in-out infinite;
+            }
+            @keyframes klg-flutter {
+              0%,
+              36%,
+              51%,
+              58%,
+              100% {
+                transform: scaleX(1);
+              }
+              42%,
+              54% {
+                transform: scaleX(0.79);
+              }
+            }
+            @keyframes klg-shine {
+              0%,
+              100% {
+                opacity: 0.6;
+              }
+              50% {
+                opacity: 1;
+              }
+            }
+          }
+        </style>
+        <defs>
+          <linearGradient id="klg-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#96dfe4" />
+            <stop offset="50%" stop-color="#c5eee8" />
+            <stop offset="100%" stop-color="#fff6d9" />
+          </linearGradient>
+          <linearGradient id="klg-sun" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffe664" />
+            <stop offset="100%" stop-color="#ffcb55" />
+          </linearGradient>
+          <linearGradient id="klg-cloud" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fffef2" />
+            <stop offset="100%" stop-color="#fffbe8" />
+          </linearGradient>
+          <linearGradient id="klg-hill" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#c7e88a" />
+            <stop offset="100%" stop-color="#91d796" />
+          </linearGradient>
+          <linearGradient id="klg-field" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#a9dc6d" />
+            <stop offset="100%" stop-color="#72ca80" />
+          </linearGradient>
+          <linearGradient id="klg-grass" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#6BC882" />
+            <stop offset="100%" stop-color="#30a981" />
+          </linearGradient>
+          <linearGradient id="klg-near" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#48b980" />
+            <stop offset="100%" stop-color="#279583" />
+          </linearGradient>
+          <linearGradient id="klg-leaf" x1="10%" y1="0%" x2="90%" y2="100%">
+            <stop offset="0%" stop-color="#7ccc55" />
+            <stop offset="50%" stop-color="#20aa68" />
+            <stop offset="100%" stop-color="#147f61" />
+          </linearGradient>
+          <linearGradient id="klg-lower" x1="20%" y1="0%" x2="80%" y2="100%">
+            <stop offset="0%" stop-color="#3fbc78" />
+            <stop offset="100%" stop-color="#177e64" />
+          </linearGradient>
+          <linearGradient id="klg-wood" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fffbed" />
+            <stop offset="100%" stop-color="#ffedbd" />
+          </linearGradient>
+          <linearGradient id="klg-red" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ff8973" />
+            <stop offset="50%" stop-color="#ff594e" />
+            <stop offset="100%" stop-color="#ec423e" />
+          </linearGradient>
+          <linearGradient id="klg-yellow" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fff282" />
+            <stop offset="50%" stop-color="#ffdb36" />
+            <stop offset="100%" stop-color="#ffae1f" />
+          </linearGradient>
+          <linearGradient id="klg-heart" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffed76" />
+            <stop offset="100%" stop-color="#ffc452" />
+          </linearGradient>
+          <linearGradient id="klg-butter" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fff6b2" />
+            <stop offset="100%" stop-color="#ffde76" />
+          </linearGradient>
+          <linearGradient id="klg-wing" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#a386f5" />
+            <stop offset="50%" stop-color="#6661d6" />
+            <stop offset="100%" stop-color="#5551b6" />
+          </linearGradient>
+          <linearGradient id="klg-wing2" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#99ebff" />
+            <stop offset="50%" stop-color="#74bdff" />
+            <stop offset="100%" stop-color="#9687f5" />
+          </linearGradient>
+          <path
+            id="klg-skycloud"
+            fill="url(#klg-cloud)"
+            d="M-75 15C-92 15-95-7-79-13Q-69-18-58-12C-57-38-32-51-14-44Q3-38 5-19C18-42 49-35 53-12C79-18 89 7 72 13Q57 19-75 15Z"
+          />
+          <path id="klg-burst" fill="#fffdf0" d="M-1-16Q2-2 12-2Q14 0 10 1Q2 2 1 15Q0 18-2 13Q-4 2-13 1Q-16 0-13-2Q-4-3-3-14Q-2-18-1-16Z" />
+          <g id="klg-blades">
+            <path fill="#299977" d="M0 0Q-28-11-29-36Q-30-45-21-39Q-7-27 0 0Z" />
+            <path fill="#60bd6b" d="M-1 1C-9-33-6-67 8-65S16-25-1 1Z" />
+            <path fill="#379f58" d="M1-1Q10-39 28-33T1-1Z" />
+          </g>
+          <pattern id="klg-grain" width="93" height="89" patternUnits="userSpaceOnUse">
+            <path
+              fill="none"
+              d="M83 61l1.5 0.5M25 9l1 0.5M69 42l1.5 0.5M51 23l1 0M62 9l1 -0.5M53 6l2 0.5M1 82l2 0.5M17 78l1.5 0M90 67l1 0M50 38l1 0M21 58l1 0.5M69 6l1 0M57 19l1.5 -0.5M8 39l2 -0.5M45 1l1.5 0M33 22l2 0.5M66 7l1 0M26 62l1 0.5M43 7l2 0.5M81 14l1.5 0.5M71 88l1 0.5M58 59l1.5 0M74 2l1.5 0M61 70l1 0M75 7l1.5 0M37 78l1 0M71 54l2 -0.5M0 23l1.5 0M79 24l1 -0.5M24 42l2 0M44 5l1 0M10 37l1 0M59 77l2 0M29 76l1.5 0.5M3 84l2 0M39 68l2 0M55 38l1 0M91 42l1 0M15 60l1 0M55 40l1.5 0M16 13l2 0M47 26l1 0M23 56l1 -0.5M77 6l1 0.5M69 25l1 -0.5M46 42l1 -0.5M89 24l1 0M44 30l1 0.5M48 60l1.5 0M31 76l1 0M89 80l1 0M77 62l1 -0.5M13 84l1 0.5M84 73l2 0.5M91 67l2 0.5M79 8l2 0.5M46 61l1.5 -0.5M24 78l1 0M28 44l1 0.5M88 37l1 -0.5M62 34l2 0.5M3 23l1 -0.5M68 5l1 -0.5M30 33l1 0M19 31l1.5 -0.5M79 33l1.5 0M22 82l1 -0.5M15 10l1 0.5M87 81l1 0M92 2l1 0M68 32l2 0.5M0 54l1 0M47 36l1 0M22 78l1 0M2 71l1.5 -0.5M82 5l1.5 0M63 82l1 0.5M59 43l1.5 0M75 42l1.5 0M52 64l2 0M8 55l2 -0.5M81 86l2 0.5M55 55l1 0M15 17l2 0M18 36l2 -0.5M42 22l1.5 0.5M11 12l1 -0.5M21 53l1 0M1 82l1 0.5M64 62l1 0.5M85 61l1 -0.5M70 88l2 -0.5M72 49l1.5 0.5M71 31l1 0.5M1 87l2 0M54 21l2 0M28 85l2 0M64 71l1.5 0"
+              stroke="#97694a"
+              stroke-width="0.92"
+              opacity="0.085"
+            />
+            <path
+              fill="none"
+              d="M79 16l1 -0.5M24 1l2 -0.5M62 24l1 -0.5M20 26l2 0.5M30 39l2 -0.5M6 62l2 -0.5M75 84l1 0M38 35l1 0M14 14l1.5 -0.5M52 71l2 -0.5M28 52l1 0.5M8 59l1.5 -0.5M63 86l1 0M70 88l2 0M62 10l1.5 0M21 35l2 -0.5M86 63l2 -0.5M86 77l1 -0.5M81 31l2 0M53 27l1 -0.5M68 41l1 0.5M72 80l1.5 -0.5M46 31l2 0M45 26l1 -0.5M20 8l2 0M29 7l1.5 -0.5M7 7l2 0M15 62l2 0M14 31l2 0.5M49 66l2 -0.5M85 83l1 -0.5M15 37l2 0M59 36l1 0M41 14l2 0M42 9l1 -0.5M59 58l1 0M17 8l1 0M17 76l1 0.5M66 80l1 0M43 10l1 0M32 18l1 0M23 84l1 0M38 72l1 0.5M9 20l1 0M69 23l1 0M36 3l1 0M41 81l1.5 -0.5M49 18l2 0.5M53 51l1.5 -0.5M80 49l1 -0.5M78 7l1 -0.5M33 30l1 0M73 14l2 0M8 45l1.5 0M56 35l1 -0.5M26 65l2 0M82 66l1.5 0M57 31l1 0M92 81l1 -0.5M20 65l1 0M55 78l1 -0.5M20 47l2 0M1 1l1 0.5M9 20l2 -0.5M92 24l1.5 0M39 38l1.5 0M50 40l1 -0.5M86 58l1 0M48 30l2 0M68 5l1 -0.5M51 70l2 0M0 4l1 -0.5M74 26l1.5 0M79 28l1 0M22 12l1 0M90 4l1.5 -0.5M71 15l2 -0.5M70 36l1 0M19 5l2 -0.5M70 54l1 0M75 26l1 -0.5M82 29l1 0.5M79 26l1.5 -0.5M87 9l1 -0.5M10 49l2 0.5M15 63l2 0M78 68l2 0M27 31l1.5 0.5M31 45l2 0M7 44l1 0.5M87 84l2 0M56 71l1 0M57 39l1.5 -0.5M53 0l1 0.5M44 15l1 0M47 17l1.5 0M74 58l2 -0.5M8 4l1 -0.5"
+              stroke="#fffbee"
+              stroke-width="0.92"
+              opacity="0.15"
+            />
+          </pattern>
+        </defs>
+        <path fill="url(#klg-sky)" d="M0 0H720V600H0Z" />
+        <circle cx="114" cy="92" r="77" fill="#fff9cc" opacity="0.2" />
+        <g transform="translate(114 93) rotate(-7) scale(1 1)">
+          <g transform="translate(0 0) rotate(0) scale(1 1)">
+            <path fill="none" d="M0-64l0 -18" stroke="#ffdf66" stroke-width="8" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(30) scale(1 1)">
+            <path fill="none" d="M0-64l0 -12" stroke="#ffdf66" stroke-width="8" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(60) scale(1 1)">
+            <path fill="none" d="M0-64l0 -12" stroke="#ffdf66" stroke-width="8" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(90) scale(1 1)">
+            <path fill="none" d="M0-64l0 -13" stroke="#ffdf66" stroke-width="8" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(120) scale(1 1)">
+            <path fill="none" d="M0-64l0 -17" stroke="#ffdf66" stroke-width="8" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(150) scale(1 1)">
+            <path fill="none" d="M0-64l0 -11" stroke="#ffdf66" stroke-width="8" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(180) scale(1 1)">
+            <path fill="none" d="M0-64l0 -19" stroke="#ffdf66" stroke-width="8" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(210) scale(1 1)">
+            <path fill="none" d="M0-64l0 -12" stroke="#ffdf66" stroke-width="8" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(240) scale(1 1)">
+            <path fill="none" d="M0-64l0 -17" stroke="#ffdf66" stroke-width="8" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(270) scale(1 1)">
+            <path fill="none" d="M0-64l0 -12" stroke="#ffdf66" stroke-width="8" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(300) scale(1 1)">
+            <path fill="none" d="M0-64l0 -20" stroke="#ffdf66" stroke-width="8" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(330) scale(1 1)">
+            <path fill="none" d="M0-64l0 -20" stroke="#ffdf66" stroke-width="8" opacity="1" />
+          </g>
+          <circle cx="0" cy="0" r="49" fill="url(#klg-sun)" opacity="1" />
+          <path fill="none" d="M-21-1Q-15-13-10-1M9-1Q15-13 20-1" stroke="#925341" stroke-width="4.3" />
+          <path fill="none" d="M-6 10Q-1 17 5 10" stroke="#925341" stroke-width="3" opacity="1" />
+          <ellipse cx="-26" cy="8" rx="6" ry="4" fill="#ff9983" opacity="1" />
+          <ellipse cx="25" cy="8" rx="6" ry="4" fill="#ff9983" opacity="1" />
+        </g>
+        <use xlink:href="#klg-skycloud" transform="translate(31 153) rotate(0) scale(1.12 0.97)" opacity="1" />
+        <use xlink:href="#klg-skycloud" transform="translate(305 94) rotate(0) scale(0.78 0.72)" opacity="1" />
+        <use xlink:href="#klg-skycloud" transform="translate(704 138) rotate(0) scale(1.34 1.23)" opacity="1" />
+        <use xlink:href="#klg-skycloud" transform="translate(56 239) rotate(0) scale(0.61 0.54)" opacity="0.78" />
+        <path
+          fill="none"
+          d="M102 212C147 163 192 149 256 172C325 197 341 153 323 143C301 129 286 172 333 179Q374 184 406 138"
+          stroke="#439c96"
+          stroke-width="4"
+          stroke-dasharray="6 12"
+          opacity=".62"
+        />
+        <path fill="#8ed8b2" d="M-5 295Q73 218 213 272T450 274Q590 170 730 213V520H-5Z" />
+        <path fill="url(#klg-hill)" d="M-5 327Q139 224 328 325Q435 320 563 260Q668 226 734 256V500H-5Z" />
+        <path
+          fill="#67be89"
+          d="M-5 214C43 206 78 248 68 295C100 248 167 270 177 320Q200 280 289 330Q350 257 406 332Q520 310 601 324C596 282 652 254 672 271Q685 224 730 227V488H-5Z"
+        />
+        <path
+          fill="#48af8d"
+          d="M-5 276C50 237 66 330 91 321Q150 263 225 336Q276 304 300 361C320 285 388 307 407 353Q560 292 615 325C647 295 657 256 675 305Q683 255 735 278V422H-5Z"
+        />
+        <circle cx="-8" cy="244" r="5" fill="#9ed47a" opacity="0.75" />
+        <circle cx="24" cy="260" r="4" fill="#9ed47a" opacity="0.75" />
+        <circle cx="5" cy="261" r="2" fill="#a3e696" opacity="0.75" />
+        <circle cx="-9" cy="259" r="2" fill="#78d6a8" opacity="0.75" />
+        <circle cx="8" cy="244" r="4" fill="#a3e696" opacity="0.75" />
+        <circle cx="23" cy="244" r="5" fill="#9ed47a" opacity="0.75" />
+        <circle cx="6" cy="242" r="5" fill="#9ed47a" opacity="0.75" />
+        <circle cx="46" cy="266" r="5" fill="#78d6a8" opacity="0.75" />
+        <circle cx="58" cy="262" r="2" fill="#a3e696" opacity="0.75" />
+        <circle cx="58" cy="239" r="3" fill="#a3e696" opacity="0.75" />
+        <circle cx="37" cy="250" r="4" fill="#9ed47a" opacity="0.75" />
+        <circle cx="34" cy="265" r="4" fill="#9ed47a" opacity="0.75" />
+        <circle cx="37" cy="248" r="2" fill="#9ed47a" opacity="0.75" />
+        <circle cx="31" cy="262" r="2" fill="#9ed47a" opacity="0.75" />
+        <circle cx="561" cy="281" r="4" fill="#9ed47a" opacity="0.75" />
+        <circle cx="559" cy="284" r="4" fill="#a3e696" opacity="0.75" />
+        <circle cx="579" cy="302" r="3" fill="#78d6a8" opacity="0.75" />
+        <circle cx="556" cy="301" r="2" fill="#9ed47a" opacity="0.75" />
+        <circle cx="573" cy="287" r="5" fill="#78d6a8" opacity="0.75" />
+        <circle cx="548" cy="302" r="3" fill="#78d6a8" opacity="0.75" />
+        <circle cx="553" cy="287" r="4" fill="#78d6a8" opacity="0.75" />
+        <circle cx="704" cy="273" r="3" fill="#9ed47a" opacity="0.75" />
+        <circle cx="672" cy="276" r="2" fill="#a3e696" opacity="0.75" />
+        <circle cx="685" cy="280" r="2" fill="#78d6a8" opacity="0.75" />
+        <circle cx="674" cy="271" r="2" fill="#78d6a8" opacity="0.75" />
+        <circle cx="672" cy="256" r="2" fill="#a3e696" opacity="0.75" />
+        <circle cx="689" cy="266" r="3" fill="#9ed47a" opacity="0.75" />
+        <circle cx="694" cy="281" r="5" fill="#78d6a8" opacity="0.75" />
+        <circle cx="352" cy="305" r="4" fill="#78d6a8" opacity="0.75" />
+        <circle cx="378" cy="297" r="2" fill="#a3e696" opacity="0.75" />
+        <circle cx="369" cy="285" r="4" fill="#a3e696" opacity="0.75" />
+        <circle cx="370" cy="284" r="5" fill="#78d6a8" opacity="0.75" />
+        <circle cx="370" cy="286" r="3" fill="#a3e696" opacity="0.75" />
+        <circle cx="372" cy="286" r="5" fill="#9ed47a" opacity="0.75" />
+        <circle cx="382" cy="308" r="4" fill="#a3e696" opacity="0.75" />
+        <circle cx="100" cy="298" r="3" fill="#a3e696" opacity="0.75" />
+        <circle cx="97" cy="314" r="5" fill="#9ed47a" opacity="0.75" />
+        <circle cx="107" cy="299" r="2" fill="#78d6a8" opacity="0.75" />
+        <circle cx="108" cy="311" r="2" fill="#9ed47a" opacity="0.75" />
+        <circle cx="99" cy="317" r="4" fill="#a3e696" opacity="0.75" />
+        <circle cx="116" cy="315" r="3" fill="#a3e696" opacity="0.75" />
+        <circle cx="93" cy="312" r="4" fill="#9ed47a" opacity="0.75" />
+        <path fill="none" d="M-30 345Q283 364 752 325" stroke="#f0d5a2" stroke-width="24" opacity="1" />
+        <path fill="none" d="M-30 341Q283 359 752 320" stroke="#fff1ce" stroke-width="21" opacity="1" />
+        <path fill="none" d="M-30 395Q283 414 752 375" stroke="#f0d5a2" stroke-width="24" opacity="1" />
+        <path fill="none" d="M-30 391Q283 409 752 370" stroke="#fff1ce" stroke-width="21" opacity="1" />
+        <g transform="translate(10 293) rotate(4) scale(0.92 0.92)">
+          <path fill="url(#klg-wood)" d="M-24 146L-24 9Q-24 3-18-4L-5-16Q-1-21 6-16L21-2Q25 2 25 11V146Z" />
+          <path fill="none" d="M-19 89V13Q-20 7-14 3L-5-7" stroke="#fffef3" stroke-width="5" opacity="1" />
+          <circle cx="0" cy="45" r="3.6" fill="#e8c38a" opacity="1" />
+        </g>
+        <g transform="translate(87 302) rotate(-4) scale(0.92 0.92)">
+          <path fill="url(#klg-wood)" d="M-24 146L-24 9Q-24 3-18-4L-5-16Q-1-21 6-16L21-2Q25 2 25 11V146Z" />
+          <path fill="none" d="M-19 89V13Q-20 7-14 3L-5-7" stroke="#fffef3" stroke-width="5" opacity="1" />
+          <circle cx="0" cy="45" r="3.6" fill="#e8c38a" opacity="1" />
+        </g>
+        <g transform="translate(164 301) rotate(-2) scale(0.92 0.92)">
+          <path fill="url(#klg-wood)" d="M-24 146L-24 9Q-24 3-18-4L-5-16Q-1-21 6-16L21-2Q25 2 25 11V146Z" />
+          <path fill="none" d="M-19 89V13Q-20 7-14 3L-5-7" stroke="#fffef3" stroke-width="5" opacity="1" />
+          <circle cx="0" cy="45" r="3.6" fill="#e8c38a" opacity="1" />
+        </g>
+        <g transform="translate(241 307) rotate(-4) scale(0.92 0.92)">
+          <path fill="url(#klg-wood)" d="M-24 146L-24 9Q-24 3-18-4L-5-16Q-1-21 6-16L21-2Q25 2 25 11V146Z" />
+          <path fill="none" d="M-19 89V13Q-20 7-14 3L-5-7" stroke="#fffef3" stroke-width="5" opacity="1" />
+          <circle cx="0" cy="45" r="3.6" fill="#e8c38a" opacity="1" />
+        </g>
+        <g transform="translate(318 297) rotate(4) scale(0.92 0.92)">
+          <path fill="url(#klg-wood)" d="M-24 146L-24 9Q-24 3-18-4L-5-16Q-1-21 6-16L21-2Q25 2 25 11V146Z" />
+          <path fill="none" d="M-19 89V13Q-20 7-14 3L-5-7" stroke="#fffef3" stroke-width="5" opacity="1" />
+          <circle cx="0" cy="45" r="3.6" fill="#e8c38a" opacity="1" />
+        </g>
+        <g transform="translate(395 294) rotate(-2) scale(0.92 0.92)">
+          <path fill="url(#klg-wood)" d="M-24 146L-24 9Q-24 3-18-4L-5-16Q-1-21 6-16L21-2Q25 2 25 11V146Z" />
+          <path fill="none" d="M-19 89V13Q-20 7-14 3L-5-7" stroke="#fffef3" stroke-width="5" opacity="1" />
+          <circle cx="0" cy="45" r="3.6" fill="#e8c38a" opacity="1" />
+        </g>
+        <g transform="translate(472 293) rotate(-1) scale(0.92 0.92)">
+          <path fill="url(#klg-wood)" d="M-24 146L-24 9Q-24 3-18-4L-5-16Q-1-21 6-16L21-2Q25 2 25 11V146Z" />
+          <path fill="none" d="M-19 89V13Q-20 7-14 3L-5-7" stroke="#fffef3" stroke-width="5" opacity="1" />
+          <circle cx="0" cy="45" r="3.6" fill="#e8c38a" opacity="1" />
+        </g>
+        <g transform="translate(549 295) rotate(2) scale(0.92 0.92)">
+          <path fill="url(#klg-wood)" d="M-24 146L-24 9Q-24 3-18-4L-5-16Q-1-21 6-16L21-2Q25 2 25 11V146Z" />
+          <path fill="none" d="M-19 89V13Q-20 7-14 3L-5-7" stroke="#fffef3" stroke-width="5" opacity="1" />
+          <circle cx="0" cy="45" r="3.6" fill="#e8c38a" opacity="1" />
+        </g>
+        <g transform="translate(626 284) rotate(1) scale(0.92 0.92)">
+          <path fill="url(#klg-wood)" d="M-24 146L-24 9Q-24 3-18-4L-5-16Q-1-21 6-16L21-2Q25 2 25 11V146Z" />
+          <path fill="none" d="M-19 89V13Q-20 7-14 3L-5-7" stroke="#fffef3" stroke-width="5" opacity="1" />
+          <circle cx="0" cy="45" r="3.6" fill="#e8c38a" opacity="1" />
+        </g>
+        <g transform="translate(703 273) rotate(-1) scale(0.92 0.92)">
+          <path fill="url(#klg-wood)" d="M-24 146L-24 9Q-24 3-18-4L-5-16Q-1-21 6-16L21-2Q25 2 25 11V146Z" />
+          <path fill="none" d="M-19 89V13Q-20 7-14 3L-5-7" stroke="#fffef3" stroke-width="5" opacity="1" />
+          <circle cx="0" cy="45" r="3.6" fill="#e8c38a" opacity="1" />
+        </g>
+        <path fill="url(#klg-field)" d="M-30 395Q84 347 208 392T467 402Q599 340 740 382V620H-30Z" />
+        <path fill="url(#klg-grass)" d="M-30 454C125 391 274 491 416 442S656 411 750 456V640H-30Z" />
+        <use xlink:href="#klg-blades" transform="translate(441 504) rotate(-25) scale(0.5 0.6000000000000001)" opacity="0.65" />
+        <use xlink:href="#klg-blades" transform="translate(166 411) rotate(16) scale(0.6000000000000001 0.7000000000000001)" opacity="0.65" />
+        <use xlink:href="#klg-blades" transform="translate(397 518) rotate(4) scale(0.8 0.4)" opacity="0.65" />
+        <use xlink:href="#klg-blades" transform="translate(697 397) rotate(21) scale(0.6000000000000001 0.4)" opacity="0.65" />
+        <use xlink:href="#klg-blades" transform="translate(62 482) rotate(6) scale(0.4 0.5)" opacity="0.65" />
+        <use xlink:href="#klg-blades" transform="translate(617 471) rotate(-16) scale(0.6000000000000001 0.5)" opacity="0.65" />
+        <use xlink:href="#klg-blades" transform="translate(88 517) rotate(-4) scale(0.4 0.30000000000000004)" opacity="0.65" />
+        <use xlink:href="#klg-blades" transform="translate(469 517) rotate(-15) scale(0.4 0.5)" opacity="0.65" />
+        <use xlink:href="#klg-blades" transform="translate(134 404) rotate(-14) scale(0.4 0.7000000000000001)" opacity="0.65" />
+        <use xlink:href="#klg-blades" transform="translate(232 395) rotate(4) scale(0.7000000000000001 0.5)" opacity="0.65" />
+        <use xlink:href="#klg-blades" transform="translate(404 420) rotate(-12) scale(0.4 0.8)" opacity="0.65" />
+        <use xlink:href="#klg-blades" transform="translate(46 517) rotate(-12) scale(0.4 0.30000000000000004)" opacity="0.65" />
+        <use xlink:href="#klg-blades" transform="translate(46 506) rotate(-3) scale(0.30000000000000004 0.4)" opacity="0.65" />
+        <use xlink:href="#klg-blades" transform="translate(391 482) rotate(3) scale(0.4 0.6000000000000001)" opacity="0.65" />
+        <use xlink:href="#klg-blades" transform="translate(101 393) rotate(-10) scale(0.6000000000000001 0.5)" opacity="0.65" />
+        <use xlink:href="#klg-blades" transform="translate(202 396) rotate(-20) scale(0.6000000000000001 0.7000000000000001)" opacity="0.65" />
+        <use xlink:href="#klg-blades" transform="translate(611 500) rotate(14) scale(0.6000000000000001 0.6000000000000001)" opacity="0.65" />
+        <use xlink:href="#klg-blades" transform="translate(336 501) rotate(-13) scale(0.6000000000000001 0.8)" opacity="0.65" />
+        <use xlink:href="#klg-blades" transform="translate(269 490) rotate(-5) scale(0.6000000000000001 0.30000000000000004)" opacity="0.65" />
+        <use xlink:href="#klg-blades" transform="translate(647 411) rotate(1) scale(0.4 0.7000000000000001)" opacity="0.65" />
+        <use xlink:href="#klg-blades" transform="translate(78 414) rotate(0) scale(0.4 0.4)" opacity="0.65" />
+        <use xlink:href="#klg-blades" transform="translate(-4 399) rotate(25) scale(0.6000000000000001 0.4)" opacity="0.65" />
+        <circle cx="561" cy="386" r="5" fill="#1fa388" opacity="0.7" />
+        <circle cx="225" cy="464" r="4" fill="#f9e772" opacity="0.7" />
+        <circle cx="111" cy="452" r="2" fill="#fff5cc" opacity="0.7" />
+        <circle cx="144" cy="528" r="5" fill="#fff5cc" opacity="0.7" />
+        <circle cx="226" cy="536" r="4" fill="#f9e772" opacity="0.7" />
+        <circle cx="391" cy="529" r="2" fill="#dfff9a" opacity="0.7" />
+        <circle cx="625" cy="452" r="4" fill="#1fa388" opacity="0.7" />
+        <circle cx="718" cy="518" r="5" fill="#dfff9a" opacity="0.7" />
+        <circle cx="576" cy="390" r="5" fill="#1fa388" opacity="0.7" />
+        <circle cx="433" cy="505" r="3" fill="#dfff9a" opacity="0.7" />
+        <circle cx="451" cy="390" r="2" fill="#1fa388" opacity="0.7" />
+        <circle cx="291" cy="437" r="5" fill="#dfff9a" opacity="0.7" />
+        <circle cx="443" cy="508" r="5" fill="#f9e772" opacity="0.7" />
+        <circle cx="713" cy="538" r="5" fill="#1fa388" opacity="0.7" />
+        <circle cx="337" cy="440" r="3" fill="#fff5cc" opacity="0.7" />
+        <circle cx="395" cy="421" r="4" fill="#dfff9a" opacity="0.7" />
+        <circle cx="290" cy="476" r="5" fill="#dfff9a" opacity="0.7" />
+        <circle cx="331" cy="449" r="5" fill="#fff5cc" opacity="0.7" />
+        <circle cx="299" cy="490" r="3" fill="#dfff9a" opacity="0.7" />
+        <circle cx="663" cy="457" r="2" fill="#1fa388" opacity="0.7" />
+        <circle cx="247" cy="497" r="5" fill="#f9e772" opacity="0.7" />
+        <circle cx="492" cy="542" r="4" fill="#dfff9a" opacity="0.7" />
+        <circle cx="683" cy="439" r="3" fill="#fff5cc" opacity="0.7" />
+        <circle cx="1" cy="518" r="4" fill="#f9e772" opacity="0.7" />
+        <circle cx="680" cy="504" r="2" fill="#dfff9a" opacity="0.7" />
+        <circle cx="660" cy="458" r="3" fill="#1fa388" opacity="0.7" />
+        <circle cx="88" cy="419" r="4" fill="#fff5cc" opacity="0.7" />
+        <circle cx="728" cy="485" r="2" fill="#fff5cc" opacity="0.7" />
+        <circle cx="296" cy="474" r="3" fill="#fff5cc" opacity="0.7" />
+        <circle cx="240" cy="465" r="2" fill="#1fa388" opacity="0.7" />
+        <circle cx="477" cy="517" r="5" fill="#f9e772" opacity="0.7" />
+        <circle cx="647" cy="533" r="4" fill="#1fa388" opacity="0.7" />
+        <circle cx="685" cy="404" r="2" fill="#f9e772" opacity="0.7" />
+        <circle cx="259" cy="388" r="4" fill="#1fa388" opacity="0.7" />
+        <circle cx="601" cy="489" r="3" fill="#dfff9a" opacity="0.7" />
+        <circle cx="230" cy="393" r="2" fill="#f9e772" opacity="0.7" />
+        <circle cx="296" cy="390" r="5" fill="#dfff9a" opacity="0.7" />
+        <circle cx="512" cy="438" r="3" fill="#1fa388" opacity="0.7" />
+        <circle cx="370" cy="445" r="2" fill="#f9e772" opacity="0.7" />
+        <circle cx="196" cy="473" r="4" fill="#fff5cc" opacity="0.7" />
+        <circle cx="443" cy="419" r="5" fill="#dfff9a" opacity="0.7" />
+        <circle cx="146" cy="444" r="3" fill="#1fa388" opacity="0.7" />
+        <circle cx="498" cy="477" r="4" fill="#1fa388" opacity="0.7" />
+        <circle cx="55" cy="398" r="5" fill="#dfff9a" opacity="0.7" />
+        <circle cx="596" cy="387" r="3" fill="#fff5cc" opacity="0.7" />
+        <circle cx="232" cy="474" r="5" fill="#fff5cc" opacity="0.7" />
+        <circle cx="153" cy="520" r="5" fill="#fff5cc" opacity="0.7" />
+        <circle cx="557" cy="459" r="2" fill="#f9e772" opacity="0.7" />
+        <circle cx="447" cy="420" r="5" fill="#fff5cc" opacity="0.7" />
+        <path fill="none" d="M243 603Q249 452 205 329" stroke="#10825f" stroke-width="23" opacity="1" />
+        <path fill="none" d="M243 603Q249 452 205 329" stroke="#31ae61" stroke-width="16" opacity="1" />
+        <path fill="none" d="M243 603Q249 452 205 329" stroke="#89df69" stroke-width="5" transform="translate(-4 0)" opacity=".69" />
+        <path fill="none" d="M449 608Q418 499 478 289" stroke="#10825f" stroke-width="23" opacity="1" />
+        <path fill="none" d="M449 608Q418 499 478 289" stroke="#31ae61" stroke-width="16" opacity="1" />
+        <path fill="none" d="M449 608Q418 499 478 289" stroke="#89df69" stroke-width="5" transform="translate(-4 0)" opacity=".69" />
+        <g transform="translate(234 502) rotate(-10) scale(1.02 1.02)">
+          <path fill="url(#klg-leaf)" d="M0 0C-86-4-115-47-123-97C-125-104-120-110-113-109C-45-104 3-70 0 0Z" />
+          <path fill="#076c67" d="M-2-2C-77-10-104-51-119-102Q-88-65-54-47Z" opacity=".19" />
+          <path fill="none" d="M-3-4Q-26-37-90-80" stroke="#b5ed83" stroke-width="5" opacity="0.79" />
+          <path fill="none" d="M-43-45Q-51-61-50-73M-57-56L-82-56" stroke="#b5ed83" stroke-width="4" opacity="0.67" />
+          <path fill="none" d="M-103-98Q-68-93-47-75" stroke="#ebff9f" stroke-width="5" opacity="0.25" />
+        </g>
+        <g transform="translate(443 511) rotate(11) scale(-1.14 1.14)">
+          <path fill="url(#klg-leaf)" d="M0 0C-86-4-115-47-123-97C-125-104-120-110-113-109C-45-104 3-70 0 0Z" />
+          <path fill="#076c67" d="M-2-2C-77-10-104-51-119-102Q-88-65-54-47Z" opacity=".19" />
+          <path fill="none" d="M-3-4Q-26-37-90-80" stroke="#b5ed83" stroke-width="5" opacity="0.79" />
+          <path fill="none" d="M-43-45Q-51-61-50-73M-57-56L-82-56" stroke="#b5ed83" stroke-width="4" opacity="0.67" />
+          <path fill="none" d="M-103-98Q-68-93-47-75" stroke="#ebff9f" stroke-width="5" opacity="0.25" />
+        </g>
+        <g transform="translate(247 556) rotate(14) scale(-0.83 0.83)">
+          <path fill="url(#klg-leaf)" d="M0 0C-86-4-115-47-123-97C-125-104-120-110-113-109C-45-104 3-70 0 0Z" />
+          <path fill="#076c67" d="M-2-2C-77-10-104-51-119-102Q-88-65-54-47Z" opacity=".19" />
+          <path fill="none" d="M-3-4Q-26-37-90-80" stroke="#b5ed83" stroke-width="5" opacity="0.79" />
+          <path fill="none" d="M-43-45Q-51-61-50-73M-57-56L-82-56" stroke="#b5ed83" stroke-width="4" opacity="0.67" />
+          <path fill="none" d="M-103-98Q-68-93-47-75" stroke="#ebff9f" stroke-width="5" opacity="0.25" />
+        </g>
+        <g transform="translate(437 552) rotate(8) scale(0.93 0.93)">
+          <path fill="url(#klg-lower)" d="M0 0C-86-4-115-47-123-97C-125-104-120-110-113-109C-45-104 3-70 0 0Z" />
+          <path fill="#076c67" d="M-2-2C-77-10-104-51-119-102Q-88-65-54-47Z" opacity=".19" />
+          <path fill="none" d="M-3-4Q-26-37-90-80" stroke="#b5ed83" stroke-width="5" opacity="0.79" />
+          <path fill="none" d="M-43-45Q-51-61-50-73M-57-56L-82-56" stroke="#b5ed83" stroke-width="4" opacity="0.67" />
+          <path fill="none" d="M-103-98Q-68-93-47-75" stroke="#ebff9f" stroke-width="5" opacity="0.25" />
+        </g>
+        <g transform="translate(231 578) rotate(-13) scale(0.67 0.67)">
+          <path fill="url(#klg-lower)" d="M0 0C-86-4-115-47-123-97C-125-104-120-110-113-109C-45-104 3-70 0 0Z" />
+          <path fill="#076c67" d="M-2-2C-77-10-104-51-119-102Q-88-65-54-47Z" opacity=".19" />
+          <path fill="none" d="M-3-4Q-26-37-90-80" stroke="#b5ed83" stroke-width="5" opacity="0.79" />
+          <path fill="none" d="M-43-45Q-51-61-50-73M-57-56L-82-56" stroke="#b5ed83" stroke-width="4" opacity="0.67" />
+          <path fill="none" d="M-103-98Q-68-93-47-75" stroke="#ebff9f" stroke-width="5" opacity="0.25" />
+        </g>
+        <g transform="translate(441 591) rotate(26) scale(-0.83 0.83)">
+          <path fill="url(#klg-lower)" d="M0 0C-86-4-115-47-123-97C-125-104-120-110-113-109C-45-104 3-70 0 0Z" />
+          <path fill="#076c67" d="M-2-2C-77-10-104-51-119-102Q-88-65-54-47Z" opacity=".19" />
+          <path fill="none" d="M-3-4Q-26-37-90-80" stroke="#b5ed83" stroke-width="5" opacity="0.79" />
+          <path fill="none" d="M-43-45Q-51-61-50-73M-57-56L-82-56" stroke="#b5ed83" stroke-width="4" opacity="0.67" />
+          <path fill="none" d="M-103-98Q-68-93-47-75" stroke="#ebff9f" stroke-width="5" opacity="0.25" />
+        </g>
+        <path
+          fill="url(#klg-near)"
+          d="M-20 483C53 434 100 485 117 515Q166 470 237 549Q303 504 349 548Q367 520 403 549Q473 483 544 526Q637 429 747 464V648H-20Z"
+        />
+        <g transform="translate(38 618) rotate(-22) scale(1.18 1.18)">
+          <path fill="url(#klg-leaf)" d="M0 0C-86-4-115-47-123-97C-125-104-120-110-113-109C-45-104 3-70 0 0Z" />
+          <path fill="#076c67" d="M-2-2C-77-10-104-51-119-102Q-88-65-54-47Z" opacity=".19" />
+          <path fill="none" d="M-3-4Q-26-37-90-80" stroke="#b5ed83" stroke-width="5" opacity="0.79" />
+          <path fill="none" d="M-43-45Q-51-61-50-73M-57-56L-82-56" stroke="#b5ed83" stroke-width="4" opacity="0.67" />
+          <path fill="none" d="M-103-98Q-68-93-47-75" stroke="#ebff9f" stroke-width="5" opacity="0.25" />
+        </g>
+        <g transform="translate(71 626) rotate(25) scale(0.84 0.84)">
+          <path fill="url(#klg-lower)" d="M0 0C-86-4-115-47-123-97C-125-104-120-110-113-109C-45-104 3-70 0 0Z" />
+          <path fill="#076c67" d="M-2-2C-77-10-104-51-119-102Q-88-65-54-47Z" opacity=".19" />
+          <path fill="none" d="M-3-4Q-26-37-90-80" stroke="#b5ed83" stroke-width="5" opacity="0.79" />
+          <path fill="none" d="M-43-45Q-51-61-50-73M-57-56L-82-56" stroke="#b5ed83" stroke-width="4" opacity="0.67" />
+          <path fill="none" d="M-103-98Q-68-93-47-75" stroke="#ebff9f" stroke-width="5" opacity="0.25" />
+        </g>
+        <g transform="translate(130 644) rotate(-30) scale(0.8 0.8)">
+          <path fill="url(#klg-lower)" d="M0 0C-86-4-115-47-123-97C-125-104-120-110-113-109C-45-104 3-70 0 0Z" />
+          <path fill="#076c67" d="M-2-2C-77-10-104-51-119-102Q-88-65-54-47Z" opacity=".19" />
+          <path fill="none" d="M-3-4Q-26-37-90-80" stroke="#b5ed83" stroke-width="5" opacity="0.79" />
+          <path fill="none" d="M-43-45Q-51-61-50-73M-57-56L-82-56" stroke="#b5ed83" stroke-width="4" opacity="0.67" />
+          <path fill="none" d="M-103-98Q-68-93-47-75" stroke="#ebff9f" stroke-width="5" opacity="0.25" />
+        </g>
+        <g transform="translate(229 659) rotate(9) scale(0.94 0.94)">
+          <path fill="url(#klg-lower)" d="M0 0C-86-4-115-47-123-97C-125-104-120-110-113-109C-45-104 3-70 0 0Z" />
+          <path fill="#076c67" d="M-2-2C-77-10-104-51-119-102Q-88-65-54-47Z" opacity=".19" />
+          <path fill="none" d="M-3-4Q-26-37-90-80" stroke="#b5ed83" stroke-width="5" opacity="0.79" />
+          <path fill="none" d="M-43-45Q-51-61-50-73M-57-56L-82-56" stroke="#b5ed83" stroke-width="4" opacity="0.67" />
+          <path fill="none" d="M-103-98Q-68-93-47-75" stroke="#ebff9f" stroke-width="5" opacity="0.25" />
+        </g>
+        <g transform="translate(276 642) rotate(19) scale(-0.61 0.61)">
+          <path fill="url(#klg-leaf)" d="M0 0C-86-4-115-47-123-97C-125-104-120-110-113-109C-45-104 3-70 0 0Z" />
+          <path fill="#076c67" d="M-2-2C-77-10-104-51-119-102Q-88-65-54-47Z" opacity=".19" />
+          <path fill="none" d="M-3-4Q-26-37-90-80" stroke="#b5ed83" stroke-width="5" opacity="0.79" />
+          <path fill="none" d="M-43-45Q-51-61-50-73M-57-56L-82-56" stroke="#b5ed83" stroke-width="4" opacity="0.67" />
+          <path fill="none" d="M-103-98Q-68-93-47-75" stroke="#ebff9f" stroke-width="5" opacity="0.25" />
+        </g>
+        <g transform="translate(338 644) rotate(-4) scale(-0.77 0.77)">
+          <path fill="url(#klg-lower)" d="M0 0C-86-4-115-47-123-97C-125-104-120-110-113-109C-45-104 3-70 0 0Z" />
+          <path fill="#076c67" d="M-2-2C-77-10-104-51-119-102Q-88-65-54-47Z" opacity=".19" />
+          <path fill="none" d="M-3-4Q-26-37-90-80" stroke="#b5ed83" stroke-width="5" opacity="0.79" />
+          <path fill="none" d="M-43-45Q-51-61-50-73M-57-56L-82-56" stroke="#b5ed83" stroke-width="4" opacity="0.67" />
+          <path fill="none" d="M-103-98Q-68-93-47-75" stroke="#ebff9f" stroke-width="5" opacity="0.25" />
+        </g>
+        <g transform="translate(404 633) rotate(-14) scale(0.87 0.87)">
+          <path fill="url(#klg-lower)" d="M0 0C-86-4-115-47-123-97C-125-104-120-110-113-109C-45-104 3-70 0 0Z" />
+          <path fill="#076c67" d="M-2-2C-77-10-104-51-119-102Q-88-65-54-47Z" opacity=".19" />
+          <path fill="none" d="M-3-4Q-26-37-90-80" stroke="#b5ed83" stroke-width="5" opacity="0.79" />
+          <path fill="none" d="M-43-45Q-51-61-50-73M-57-56L-82-56" stroke="#b5ed83" stroke-width="4" opacity="0.67" />
+          <path fill="none" d="M-103-98Q-68-93-47-75" stroke="#ebff9f" stroke-width="5" opacity="0.25" />
+        </g>
+        <g transform="translate(501 645) rotate(15) scale(-0.8 0.8)">
+          <path fill="url(#klg-lower)" d="M0 0C-86-4-115-47-123-97C-125-104-120-110-113-109C-45-104 3-70 0 0Z" />
+          <path fill="#076c67" d="M-2-2C-77-10-104-51-119-102Q-88-65-54-47Z" opacity=".19" />
+          <path fill="none" d="M-3-4Q-26-37-90-80" stroke="#b5ed83" stroke-width="5" opacity="0.79" />
+          <path fill="none" d="M-43-45Q-51-61-50-73M-57-56L-82-56" stroke="#b5ed83" stroke-width="4" opacity="0.67" />
+          <path fill="none" d="M-103-98Q-68-93-47-75" stroke="#ebff9f" stroke-width="5" opacity="0.25" />
+        </g>
+        <g transform="translate(600 618) rotate(-4) scale(-0.56 0.56)">
+          <path fill="url(#klg-lower)" d="M0 0C-86-4-115-47-123-97C-125-104-120-110-113-109C-45-104 3-70 0 0Z" />
+          <path fill="#076c67" d="M-2-2C-77-10-104-51-119-102Q-88-65-54-47Z" opacity=".19" />
+          <path fill="none" d="M-3-4Q-26-37-90-80" stroke="#b5ed83" stroke-width="5" opacity="0.79" />
+          <path fill="none" d="M-43-45Q-51-61-50-73M-57-56L-82-56" stroke="#b5ed83" stroke-width="4" opacity="0.67" />
+          <path fill="none" d="M-103-98Q-68-93-47-75" stroke="#ebff9f" stroke-width="5" opacity="0.25" />
+        </g>
+        <g transform="translate(662 627) rotate(9) scale(-1.1 1.1)">
+          <path fill="url(#klg-lower)" d="M0 0C-86-4-115-47-123-97C-125-104-120-110-113-109C-45-104 3-70 0 0Z" />
+          <path fill="#076c67" d="M-2-2C-77-10-104-51-119-102Q-88-65-54-47Z" opacity=".19" />
+          <path fill="none" d="M-3-4Q-26-37-90-80" stroke="#b5ed83" stroke-width="5" opacity="0.79" />
+          <path fill="none" d="M-43-45Q-51-61-50-73M-57-56L-82-56" stroke="#b5ed83" stroke-width="4" opacity="0.67" />
+          <path fill="none" d="M-103-98Q-68-93-47-75" stroke="#ebff9f" stroke-width="5" opacity="0.25" />
+        </g>
+        <g transform="translate(703 568) rotate(45) scale(-1.4 1.4)">
+          <path fill="url(#klg-leaf)" d="M0 0C-86-4-115-47-123-97C-125-104-120-110-113-109C-45-104 3-70 0 0Z" />
+          <path fill="#076c67" d="M-2-2C-77-10-104-51-119-102Q-88-65-54-47Z" opacity=".19" />
+          <path fill="none" d="M-3-4Q-26-37-90-80" stroke="#b5ed83" stroke-width="5" opacity="0.79" />
+          <path fill="none" d="M-43-45Q-51-61-50-73M-57-56L-82-56" stroke="#b5ed83" stroke-width="4" opacity="0.67" />
+          <path fill="none" d="M-103-98Q-68-93-47-75" stroke="#ebff9f" stroke-width="5" opacity="0.25" />
+        </g>
+        <use xlink:href="#klg-blades" transform="translate(42 551) rotate(-7) scale(1.24 1.24)" opacity="1" />
+        <use xlink:href="#klg-blades" transform="translate(141 572) rotate(-10) scale(0.8 0.8)" opacity="1" />
+        <use xlink:href="#klg-blades" transform="translate(290 622) rotate(-7) scale(1.24 1.24)" opacity="1" />
+        <use xlink:href="#klg-blades" transform="translate(349 580) rotate(-21) scale(1.1 1.1)" opacity="1" />
+        <use xlink:href="#klg-blades" transform="translate(514 598) rotate(-15) scale(0.87 0.87)" opacity="1" />
+        <use xlink:href="#klg-blades" transform="translate(614 544) rotate(4) scale(1.32 1.32)" opacity="1" />
+        <use xlink:href="#klg-blades" transform="translate(683 612) rotate(29) scale(1.41 1.41)" opacity="1" />
+        <use xlink:href="#klg-blades" transform="translate(680 472) rotate(8) scale(0.8 0.8)" opacity="1" />
+        <use xlink:href="#klg-blades" transform="translate(33 471) rotate(-10) scale(0.75 0.75)" opacity="1" />
+        <g transform="translate(191 329) rotate(-10) scale(0.83 0.83)">
+          <g transform="translate(0 2) rotate(0) scale(1 1)">
+            <path fill="#df423c" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" transform="translate(2 -1) scale(1.022)" />
+            <path fill="url(#klg-red)" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" />
+            <path fill="none" d="M-40-98Q-34-130-9-135" stroke="#ffb399" stroke-width="7" opacity="0.86" />
+            <circle cx="5" cy="-136" r="3.7" fill="#ffb399" opacity="0.78" />
+            <path fill="none" d="M21-55Q32-72 30-87" stroke="#df423c" stroke-width="6" opacity="0.43" />
+            <path fill="none" d="M-7-66L-12-82" stroke="#df423c" stroke-width="5" opacity="0.58" />
+            <circle cx="3" cy="-100" r="3.2" fill="#df423c" opacity="0.32" />
+          </g>
+          <g transform="translate(0 2) rotate(45) scale(1 0.98)">
+            <path fill="#df423c" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" transform="translate(2 -1) scale(1.022)" />
+            <path fill="url(#klg-red)" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" />
+            <path fill="none" d="M-40-98Q-34-130-9-135" stroke="#ffb399" stroke-width="7" opacity="0.86" />
+            <circle cx="5" cy="-136" r="3.7" fill="#ffb399" opacity="0.78" />
+            <path fill="none" d="M21-55Q32-72 30-87" stroke="#df423c" stroke-width="6" opacity="0.43" />
+            <path fill="none" d="M-7-66L-12-82" stroke="#df423c" stroke-width="5" opacity="0.58" />
+            <circle cx="3" cy="-100" r="3.2" fill="#df423c" opacity="0.32" />
+          </g>
+          <g transform="translate(0 2) rotate(90) scale(1 1)">
+            <path fill="#df423c" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" transform="translate(2 -1) scale(1.022)" />
+            <path fill="url(#klg-red)" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" />
+            <path fill="none" d="M-40-98Q-34-130-9-135" stroke="#ffb399" stroke-width="7" opacity="0.86" />
+            <circle cx="5" cy="-136" r="3.7" fill="#ffb399" opacity="0.78" />
+            <path fill="none" d="M21-55Q32-72 30-87" stroke="#df423c" stroke-width="6" opacity="0.43" />
+            <path fill="none" d="M-7-66L-12-82" stroke="#df423c" stroke-width="5" opacity="0.58" />
+            <circle cx="3" cy="-100" r="3.2" fill="#df423c" opacity="0.32" />
+          </g>
+          <g transform="translate(0 2) rotate(135) scale(1 1.03)">
+            <path fill="#df423c" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" transform="translate(2 -1) scale(1.022)" />
+            <path fill="url(#klg-red)" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" />
+            <path fill="none" d="M-40-98Q-34-130-9-135" stroke="#ffb399" stroke-width="7" opacity="0.86" />
+            <circle cx="5" cy="-136" r="3.7" fill="#ffb399" opacity="0.78" />
+            <path fill="none" d="M21-55Q32-72 30-87" stroke="#df423c" stroke-width="6" opacity="0.43" />
+            <path fill="none" d="M-7-66L-12-82" stroke="#df423c" stroke-width="5" opacity="0.58" />
+            <circle cx="3" cy="-100" r="3.2" fill="#df423c" opacity="0.32" />
+          </g>
+          <g transform="translate(0 2) rotate(180) scale(1 1.03)">
+            <path fill="#df423c" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" transform="translate(2 -1) scale(1.022)" />
+            <path fill="url(#klg-red)" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" />
+            <path fill="none" d="M-40-98Q-34-130-9-135" stroke="#ffb399" stroke-width="7" opacity="0.86" />
+            <circle cx="5" cy="-136" r="3.7" fill="#ffb399" opacity="0.78" />
+            <path fill="none" d="M21-55Q32-72 30-87" stroke="#df423c" stroke-width="6" opacity="0.43" />
+            <path fill="none" d="M-7-66L-12-82" stroke="#df423c" stroke-width="5" opacity="0.58" />
+            <circle cx="3" cy="-100" r="3.2" fill="#df423c" opacity="0.32" />
+          </g>
+          <g transform="translate(0 2) rotate(225) scale(1 1.03)">
+            <path fill="#df423c" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" transform="translate(2 -1) scale(1.022)" />
+            <path fill="url(#klg-red)" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" />
+            <path fill="none" d="M-40-98Q-34-130-9-135" stroke="#ffb399" stroke-width="7" opacity="0.86" />
+            <circle cx="5" cy="-136" r="3.7" fill="#ffb399" opacity="0.78" />
+            <path fill="none" d="M21-55Q32-72 30-87" stroke="#df423c" stroke-width="6" opacity="0.43" />
+            <path fill="none" d="M-7-66L-12-82" stroke="#df423c" stroke-width="5" opacity="0.58" />
+            <circle cx="3" cy="-100" r="3.2" fill="#df423c" opacity="0.32" />
+          </g>
+          <g transform="translate(0 2) rotate(270) scale(1 0.98)">
+            <path fill="#df423c" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" transform="translate(2 -1) scale(1.022)" />
+            <path fill="url(#klg-red)" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" />
+            <path fill="none" d="M-40-98Q-34-130-9-135" stroke="#ffb399" stroke-width="7" opacity="0.86" />
+            <circle cx="5" cy="-136" r="3.7" fill="#ffb399" opacity="0.78" />
+            <path fill="none" d="M21-55Q32-72 30-87" stroke="#df423c" stroke-width="6" opacity="0.43" />
+            <path fill="none" d="M-7-66L-12-82" stroke="#df423c" stroke-width="5" opacity="0.58" />
+            <circle cx="3" cy="-100" r="3.2" fill="#df423c" opacity="0.32" />
+          </g>
+          <g transform="translate(0 2) rotate(315) scale(1 1.03)">
+            <path fill="#df423c" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" transform="translate(2 -1) scale(1.022)" />
+            <path fill="url(#klg-red)" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" />
+            <path fill="none" d="M-40-98Q-34-130-9-135" stroke="#ffb399" stroke-width="7" opacity="0.86" />
+            <circle cx="5" cy="-136" r="3.7" fill="#ffb399" opacity="0.78" />
+            <path fill="none" d="M21-55Q32-72 30-87" stroke="#df423c" stroke-width="6" opacity="0.43" />
+            <path fill="none" d="M-7-66L-12-82" stroke="#df423c" stroke-width="5" opacity="0.58" />
+            <circle cx="3" cy="-100" r="3.2" fill="#df423c" opacity="0.32" />
+          </g>
+          <circle cx="0" cy="4" r="68.5" fill="#df423c" opacity="0.83" />
+          <circle cx="0" cy="-1" r="65" fill="url(#klg-heart)" opacity="1" />
+          <path fill="none" d="M-51-23Q-37-57-7-58" stroke="#fffea7" stroke-width="6" opacity="0.92" />
+          <circle cx="54" cy="0" r="2.8" fill="#f69d37" opacity="0.45" />
+          <circle cx="38" cy="38" r="2.8" fill="#f69d37" opacity="0.45" />
+          <circle cx="0" cy="54" r="2.8" fill="#f69d37" opacity="0.45" />
+          <circle cx="-38" cy="38" r="2.8" fill="#f69d37" opacity="0.45" />
+          <circle cx="-54" cy="0" r="2.8" fill="#f69d37" opacity="0.45" />
+          <circle cx="-38" cy="-38" r="2.8" fill="#f69d37" opacity="0.45" />
+          <circle cx="0" cy="-54" r="2.8" fill="#f69d37" opacity="0.45" />
+          <circle cx="38" cy="-38" r="2.8" fill="#f69d37" opacity="0.45" />
+          <ellipse cx="-35" cy="11" rx="11" ry="6" fill="#ff896a" opacity="0.83" />
+          <g transform="translate(-23 -5) rotate(-7) scale(1 1)">
+            <ellipse cx="0" cy="0" rx="5.4" ry="8.4" fill="#613832" opacity="1" />
+            <circle cx="-1.4" cy="-3.8" r="1.8" fill="white" opacity="1" />
+          </g>
+          <ellipse cx="35" cy="11" rx="11" ry="6" fill="#ff896a" opacity="0.83" />
+          <g transform="translate(23 -5) rotate(-7) scale(1 1)">
+            <ellipse cx="0" cy="0" rx="5.4" ry="8.4" fill="#613832" opacity="1" />
+            <circle cx="-1.4" cy="-3.8" r="1.8" fill="white" opacity="1" />
+          </g>
+          <path fill="none" d="M-9 10Q-1 21 10 10" stroke="#653f2d" stroke-width="4.9" opacity="1" />
+        </g>
+        <g transform="translate(484 297) rotate(6) scale(1 1)">
+          <g transform="translate(0 2) rotate(0) scale(1 0.98)">
+            <path fill="#ef941a" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" transform="translate(2 -1) scale(1.022)" />
+            <path fill="url(#klg-yellow)" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" />
+            <path fill="none" d="M-40-98Q-34-130-9-135" stroke="#fffcc1" stroke-width="7" opacity="0.86" />
+            <circle cx="5" cy="-136" r="3.7" fill="#fffcc1" opacity="0.78" />
+            <path fill="none" d="M21-55Q32-72 30-87" stroke="#ef941a" stroke-width="6" opacity="0.43" />
+            <path fill="none" d="M-7-66L-12-82" stroke="#ef941a" stroke-width="5" opacity="0.58" />
+            <circle cx="3" cy="-100" r="3.2" fill="#ef941a" opacity="0.32" />
+          </g>
+          <g transform="translate(0 2) rotate(45) scale(1 0.98)">
+            <path fill="#ef941a" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" transform="translate(2 -1) scale(1.022)" />
+            <path fill="url(#klg-yellow)" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" />
+            <path fill="none" d="M-40-98Q-34-130-9-135" stroke="#fffcc1" stroke-width="7" opacity="0.86" />
+            <circle cx="5" cy="-136" r="3.7" fill="#fffcc1" opacity="0.78" />
+            <path fill="none" d="M21-55Q32-72 30-87" stroke="#ef941a" stroke-width="6" opacity="0.43" />
+            <path fill="none" d="M-7-66L-12-82" stroke="#ef941a" stroke-width="5" opacity="0.58" />
+            <circle cx="3" cy="-100" r="3.2" fill="#ef941a" opacity="0.32" />
+          </g>
+          <g transform="translate(0 2) rotate(90) scale(1 1.03)">
+            <path fill="#ef941a" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" transform="translate(2 -1) scale(1.022)" />
+            <path fill="url(#klg-yellow)" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" />
+            <path fill="none" d="M-40-98Q-34-130-9-135" stroke="#fffcc1" stroke-width="7" opacity="0.86" />
+            <circle cx="5" cy="-136" r="3.7" fill="#fffcc1" opacity="0.78" />
+            <path fill="none" d="M21-55Q32-72 30-87" stroke="#ef941a" stroke-width="6" opacity="0.43" />
+            <path fill="none" d="M-7-66L-12-82" stroke="#ef941a" stroke-width="5" opacity="0.58" />
+            <circle cx="3" cy="-100" r="3.2" fill="#ef941a" opacity="0.32" />
+          </g>
+          <g transform="translate(0 2) rotate(135) scale(1 1.03)">
+            <path fill="#ef941a" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" transform="translate(2 -1) scale(1.022)" />
+            <path fill="url(#klg-yellow)" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" />
+            <path fill="none" d="M-40-98Q-34-130-9-135" stroke="#fffcc1" stroke-width="7" opacity="0.86" />
+            <circle cx="5" cy="-136" r="3.7" fill="#fffcc1" opacity="0.78" />
+            <path fill="none" d="M21-55Q32-72 30-87" stroke="#ef941a" stroke-width="6" opacity="0.43" />
+            <path fill="none" d="M-7-66L-12-82" stroke="#ef941a" stroke-width="5" opacity="0.58" />
+            <circle cx="3" cy="-100" r="3.2" fill="#ef941a" opacity="0.32" />
+          </g>
+          <g transform="translate(0 2) rotate(180) scale(1 0.98)">
+            <path fill="#ef941a" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" transform="translate(2 -1) scale(1.022)" />
+            <path fill="url(#klg-yellow)" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" />
+            <path fill="none" d="M-40-98Q-34-130-9-135" stroke="#fffcc1" stroke-width="7" opacity="0.86" />
+            <circle cx="5" cy="-136" r="3.7" fill="#fffcc1" opacity="0.78" />
+            <path fill="none" d="M21-55Q32-72 30-87" stroke="#ef941a" stroke-width="6" opacity="0.43" />
+            <path fill="none" d="M-7-66L-12-82" stroke="#ef941a" stroke-width="5" opacity="0.58" />
+            <circle cx="3" cy="-100" r="3.2" fill="#ef941a" opacity="0.32" />
+          </g>
+          <g transform="translate(0 2) rotate(225) scale(1 1)">
+            <path fill="#ef941a" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" transform="translate(2 -1) scale(1.022)" />
+            <path fill="url(#klg-yellow)" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" />
+            <path fill="none" d="M-40-98Q-34-130-9-135" stroke="#fffcc1" stroke-width="7" opacity="0.86" />
+            <circle cx="5" cy="-136" r="3.7" fill="#fffcc1" opacity="0.78" />
+            <path fill="none" d="M21-55Q32-72 30-87" stroke="#ef941a" stroke-width="6" opacity="0.43" />
+            <path fill="none" d="M-7-66L-12-82" stroke="#ef941a" stroke-width="5" opacity="0.58" />
+            <circle cx="3" cy="-100" r="3.2" fill="#ef941a" opacity="0.32" />
+          </g>
+          <g transform="translate(0 2) rotate(270) scale(1 1.03)">
+            <path fill="#ef941a" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" transform="translate(2 -1) scale(1.022)" />
+            <path fill="url(#klg-yellow)" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" />
+            <path fill="none" d="M-40-98Q-34-130-9-135" stroke="#fffcc1" stroke-width="7" opacity="0.86" />
+            <circle cx="5" cy="-136" r="3.7" fill="#fffcc1" opacity="0.78" />
+            <path fill="none" d="M21-55Q32-72 30-87" stroke="#ef941a" stroke-width="6" opacity="0.43" />
+            <path fill="none" d="M-7-66L-12-82" stroke="#ef941a" stroke-width="5" opacity="0.58" />
+            <circle cx="3" cy="-100" r="3.2" fill="#ef941a" opacity="0.32" />
+          </g>
+          <g transform="translate(0 2) rotate(315) scale(1 0.98)">
+            <path fill="#ef941a" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" transform="translate(2 -1) scale(1.022)" />
+            <path fill="url(#klg-yellow)" d="M-31-36C-64-86-53-143-3-147C49-151 65-89 31-37L0 2Z" />
+            <path fill="none" d="M-40-98Q-34-130-9-135" stroke="#fffcc1" stroke-width="7" opacity="0.86" />
+            <circle cx="5" cy="-136" r="3.7" fill="#fffcc1" opacity="0.78" />
+            <path fill="none" d="M21-55Q32-72 30-87" stroke="#ef941a" stroke-width="6" opacity="0.43" />
+            <path fill="none" d="M-7-66L-12-82" stroke="#ef941a" stroke-width="5" opacity="0.58" />
+            <circle cx="3" cy="-100" r="3.2" fill="#ef941a" opacity="0.32" />
+          </g>
+          <circle cx="0" cy="4" r="68.5" fill="#ef941a" opacity="0.83" />
+          <circle cx="0" cy="-1" r="65" fill="url(#klg-butter)" opacity="1" />
+          <path fill="none" d="M-51-23Q-37-57-7-58" stroke="#fffbe4" stroke-width="6" opacity="0.92" />
+          <circle cx="54" cy="0" r="2.8" fill="#f69d37" opacity="0.45" />
+          <circle cx="38" cy="38" r="2.8" fill="#f69d37" opacity="0.45" />
+          <circle cx="0" cy="54" r="2.8" fill="#f69d37" opacity="0.45" />
+          <circle cx="-38" cy="38" r="2.8" fill="#f69d37" opacity="0.45" />
+          <circle cx="-54" cy="0" r="2.8" fill="#f69d37" opacity="0.45" />
+          <circle cx="-38" cy="-38" r="2.8" fill="#f69d37" opacity="0.45" />
+          <circle cx="0" cy="-54" r="2.8" fill="#f69d37" opacity="0.45" />
+          <circle cx="38" cy="-38" r="2.8" fill="#f69d37" opacity="0.45" />
+          <ellipse cx="-35" cy="11" rx="11" ry="6" fill="#ff896a" opacity="0.83" />
+          <g transform="translate(-23 -4) rotate(0) scale(1 1)">
+            <path fill="none" d="M-7 2Q-1-11 7 2" stroke="#634230" stroke-width="5.6" opacity="1" />
+          </g>
+          <ellipse cx="35" cy="11" rx="11" ry="6" fill="#ff896a" opacity="0.83" />
+          <g transform="translate(23 -4) rotate(0) scale(1 1)">
+            <path fill="none" d="M-7 2Q-1-11 7 2" stroke="#634230" stroke-width="5.6" opacity="1" />
+          </g>
+          <path fill="#653f2d" d="M-10 11Q0 13 10 11C10 28-10 28-10 11Z" stroke="#653f2d" stroke-width="4" />
+          <path fill="#ff8774" d="M-6 19Q0 15 6 19Q0 26-6 19Z" />
+        </g>
+        <g transform="translate(472 129) rotate(-12) scale(1 1)">
+          <path fill="none" d="M-2 16L-13 32L-19 31M6 18L13 32H19" stroke="#42396a" stroke-width="3" opacity="1" />
+          <g class="klg-wings">
+            <g transform="translate(0 0) rotate(0) scale(-1 1)">
+              <path fill="url(#klg-wing)" d="M6-8C11-35 40-85 81-76C119-67 94-12 67 0C115 55 26 84 4 21Z" stroke="#51439b" stroke-width="3.2" />
+              <path fill="url(#klg-wing2)" d="M12-4C25-36 50-69 76-63C100-55 74-14 47-8Q29-3 12-4Z" />
+              <path fill="url(#klg-wing2)" d="M10 7Q41-6 62 15C79 33 50 52 31 37Q19 27 10 7Z" />
+              <path fill="#e1f9e8" d="M23-9Q52-39 64-39Q76-40 69-26Q57-12 23-9Z" />
+              <circle cx="70" cy="-51" r="7" fill="#fff3ba" opacity="1" />
+              <circle cx="50" cy="-41" r="4" fill="#fff3ba" opacity="1" />
+              <circle cx="42" cy="21" r="9" fill="#eddaff" opacity="1" />
+              <circle cx="58" cy="30" r="3" fill="#fff2b1" opacity="1" />
+              <path fill="none" d="M26-44Q44-70 63-71" stroke="#bca8ff" stroke-width="4" opacity="1" />
+              <circle cx="86" cy="-25" r="2.5" fill="#fff9d6" opacity="1" />
+              <circle cx="79" cy="-14" r="2.5" fill="#fff9d6" opacity="1" />
+              <circle cx="72" cy="21" r="2.5" fill="#fff9d6" opacity="1" />
+              <circle cx="66" cy="35" r="2.5" fill="#fff9d6" opacity="1" />
+              <circle cx="53" cy="45" r="2.5" fill="#fff9d6" opacity="1" />
+            </g>
+            <g transform="translate(0 0) rotate(0) scale(1 1)">
+              <path fill="url(#klg-wing)" d="M6-8C11-35 40-85 81-76C119-67 94-12 67 0C115 55 26 84 4 21Z" stroke="#51439b" stroke-width="3.2" />
+              <path fill="url(#klg-wing2)" d="M12-4C25-36 50-69 76-63C100-55 74-14 47-8Q29-3 12-4Z" />
+              <path fill="url(#klg-wing2)" d="M10 7Q41-6 62 15C79 33 50 52 31 37Q19 27 10 7Z" />
+              <path fill="#e1f9e8" d="M23-9Q52-39 64-39Q76-40 69-26Q57-12 23-9Z" />
+              <circle cx="70" cy="-51" r="7" fill="#fff3ba" opacity="1" />
+              <circle cx="50" cy="-41" r="4" fill="#fff3ba" opacity="1" />
+              <circle cx="42" cy="21" r="9" fill="#eddaff" opacity="1" />
+              <circle cx="58" cy="30" r="3" fill="#fff2b1" opacity="1" />
+              <path fill="none" d="M26-44Q44-70 63-71" stroke="#bca8ff" stroke-width="4" opacity="1" />
+              <circle cx="86" cy="-25" r="2.5" fill="#fff9d6" opacity="1" />
+              <circle cx="79" cy="-14" r="2.5" fill="#fff9d6" opacity="1" />
+              <circle cx="72" cy="21" r="2.5" fill="#fff9d6" opacity="1" />
+              <circle cx="66" cy="35" r="2.5" fill="#fff9d6" opacity="1" />
+              <circle cx="53" cy="45" r="2.5" fill="#fff9d6" opacity="1" />
+            </g>
+          </g>
+          <path fill="none" d="M6-21Q5-42 21-46M-6-21Q-10-39-23-42" stroke="#403a6c" stroke-width="3.6" opacity="1" />
+          <circle cx="-23" cy="-43" r="4.5" fill="#403a6c" opacity="1" />
+          <circle cx="22" cy="-46" r="4.5" fill="#403a6c" opacity="1" />
+          <ellipse cx="0" cy="9" rx="11" ry="22" fill="#423976" opacity="1" />
+          <path fill="none" d="M-6 10Q0 13 6 10M-4 18Q0 21 4 18" stroke="#7e76c0" stroke-width="3" opacity="1" />
+          <circle cx="0" cy="-11" r="17.5" fill="#3e346d" opacity="1" />
+          <ellipse cx="-7" cy="-13" rx="2.3" ry="3.7" fill="#fffceb" opacity="1" />
+          <circle cx="-11" cy="-7" r="2.45" fill="#f6979f" opacity="1" />
+          <ellipse cx="7" cy="-13" rx="2.3" ry="3.7" fill="#fffceb" opacity="1" />
+          <circle cx="11" cy="-7" r="2.45" fill="#f6979f" opacity="1" />
+          <path fill="none" d="M-3-6Q0-2 3-6" stroke="#fff4d6" stroke-width="2" opacity="1" />
+        </g>
+        <g transform="translate(45 526) rotate(9) scale(0.87 0.87)">
+          <g transform="translate(0 0) rotate(0) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(72) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(144) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(216) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(288) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <circle cx="0" cy="0" r="6.8" fill="#ffc548" opacity="1" />
+        </g>
+        <g transform="translate(117 496) rotate(-4) scale(0.39 0.39)">
+          <g transform="translate(0 0) rotate(0) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(72) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(144) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(216) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(288) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <circle cx="0" cy="0" r="6.8" fill="#ffc548" opacity="1" />
+        </g>
+        <g transform="translate(189 556) rotate(19) scale(0.61 0.61)">
+          <g transform="translate(0 0) rotate(0) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(72) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(144) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(216) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(288) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <circle cx="0" cy="0" r="6.8" fill="#ffc548" opacity="1" />
+        </g>
+        <g transform="translate(305 509) rotate(6) scale(0.55 0.55)">
+          <g transform="translate(0 0) rotate(0) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(72) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(144) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(216) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(288) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <circle cx="0" cy="0" r="6.8" fill="#ffc548" opacity="1" />
+        </g>
+        <g transform="translate(395 574) rotate(-16) scale(0.7 0.7)">
+          <g transform="translate(0 0) rotate(0) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(72) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(144) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(216) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(288) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <circle cx="0" cy="0" r="6.8" fill="#ffc548" opacity="1" />
+        </g>
+        <g transform="translate(516 551) rotate(-6) scale(0.61 0.61)">
+          <g transform="translate(0 0) rotate(0) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(72) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(144) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(216) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(288) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <circle cx="0" cy="0" r="6.8" fill="#ffc548" opacity="1" />
+        </g>
+        <g transform="translate(567 515) rotate(7) scale(0.55 0.55)">
+          <g transform="translate(0 0) rotate(0) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(72) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(144) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(216) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(288) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <circle cx="0" cy="0" r="6.8" fill="#ffc548" opacity="1" />
+        </g>
+        <g transform="translate(674 505) rotate(-9) scale(0.55 0.55)">
+          <g transform="translate(0 0) rotate(0) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(72) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(144) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(216) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(288) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <circle cx="0" cy="0" r="6.8" fill="#ffc548" opacity="1" />
+        </g>
+        <g transform="translate(708 460) rotate(-20) scale(0.5 0.5)">
+          <g transform="translate(0 0) rotate(0) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(72) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(144) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(216) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(288) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <circle cx="0" cy="0" r="6.8" fill="#ffc548" opacity="1" />
+        </g>
+        <g transform="translate(45 383) rotate(-25) scale(0.31 0.31)">
+          <g transform="translate(0 0) rotate(0) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(72) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(144) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(216) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <g transform="translate(0 0) rotate(288) scale(1 1)">
+            <ellipse cx="0" cy="-12" rx="6.5" ry="11.4" fill="#fffbe1" opacity="1" />
+          </g>
+          <circle cx="0" cy="0" r="6.8" fill="#ffc548" opacity="1" />
+        </g>
+        <circle cx="60" cy="572" r="3" fill="#fffed0" opacity="0.82" />
+        <circle cx="719" cy="573" r="4" fill="#79d785" opacity="0.82" />
+        <circle cx="166" cy="570" r="1" fill="#fffed0" opacity="0.82" />
+        <circle cx="238" cy="580" r="3" fill="#a7e68d" opacity="0.82" />
+        <circle cx="600" cy="557" r="3" fill="#a7e68d" opacity="0.82" />
+        <circle cx="280" cy="582" r="4" fill="#fffed0" opacity="0.82" />
+        <circle cx="498" cy="596" r="4" fill="#a7e68d" opacity="0.82" />
+        <circle cx="127" cy="555" r="1" fill="#fcde69" opacity="0.82" />
+        <circle cx="411" cy="593" r="3" fill="#79d785" opacity="0.82" />
+        <circle cx="624" cy="540" r="1" fill="#79d785" opacity="0.82" />
+        <circle cx="77" cy="570" r="4" fill="#fcde69" opacity="0.82" />
+        <circle cx="627" cy="545" r="1" fill="#79d785" opacity="0.82" />
+        <circle cx="596" cy="591" r="4" fill="#fffed0" opacity="0.82" />
+        <circle cx="280" cy="541" r="2" fill="#fcde69" opacity="0.82" />
+        <circle cx="430" cy="571" r="3" fill="#79d785" opacity="0.82" />
+        <circle cx="530" cy="594" r="1" fill="#79d785" opacity="0.82" />
+        <circle cx="17" cy="557" r="1" fill="#79d785" opacity="0.82" />
+        <circle cx="591" cy="575" r="2" fill="#a7e68d" opacity="0.82" />
+        <circle cx="695" cy="532" r="4" fill="#79d785" opacity="0.82" />
+        <circle cx="482" cy="551" r="3" fill="#fffed0" opacity="0.82" />
+        <circle cx="76" cy="534" r="4" fill="#79d785" opacity="0.82" />
+        <circle cx="341" cy="589" r="4" fill="#fcde69" opacity="0.82" />
+        <circle cx="714" cy="579" r="1" fill="#79d785" opacity="0.82" />
+        <circle cx="38" cy="531" r="3" fill="#fffed0" opacity="0.82" />
+        <circle cx="86" cy="584" r="2" fill="#fcde69" opacity="0.82" />
+        <circle cx="547" cy="589" r="4" fill="#a7e68d" opacity="0.82" />
+        <circle cx="419" cy="579" r="2" fill="#a7e68d" opacity="0.82" />
+        <circle cx="489" cy="566" r="3" fill="#79d785" opacity="0.82" />
+        <circle cx="613" cy="532" r="3" fill="#79d785" opacity="0.82" />
+        <circle cx="713" cy="559" r="2" fill="#a7e68d" opacity="0.82" />
+        <circle cx="465" cy="599" r="3" fill="#fcde69" opacity="0.82" />
+        <circle cx="539" cy="565" r="2" fill="#79d785" opacity="0.82" />
+        <circle cx="684" cy="583" r="1" fill="#a7e68d" opacity="0.82" />
+        <circle cx="174" cy="595" r="3" fill="#fffed0" opacity="0.82" />
+        <circle cx="626" cy="542" r="3" fill="#a7e68d" opacity="0.82" />
+        <circle cx="416" cy="543" r="4" fill="#fcde69" opacity="0.82" />
+        <g class="klg-sparkles">
+          <use xlink:href="#klg-burst" transform="translate(206 125) rotate(7) scale(0.54 0.54)" opacity="1" />
+          <use xlink:href="#klg-burst" transform="translate(267 48) rotate(7) scale(0.7 0.7)" opacity="1" />
+          <use xlink:href="#klg-burst" transform="translate(606 91) rotate(7) scale(1 1)" opacity="1" />
+          <use xlink:href="#klg-burst" transform="translate(632 73) rotate(7) scale(0.37 0.37)" opacity="1" />
+          <use xlink:href="#klg-burst" transform="translate(53 287) rotate(7) scale(0.87 0.87)" opacity="1" />
+          <use xlink:href="#klg-burst" transform="translate(335 237) rotate(7) scale(1 1)" opacity="1" />
+          <use xlink:href="#klg-burst" transform="translate(648 287) rotate(7) scale(0.66 0.66)" opacity="1" />
+          <use xlink:href="#klg-burst" transform="translate(629 393) rotate(7) scale(0.99 0.99)" opacity="1" />
+          <use xlink:href="#klg-burst" transform="translate(344 393) rotate(7) scale(0.62 0.62)" opacity="1" />
+          <use xlink:href="#klg-burst" transform="translate(147 480) rotate(7) scale(0.55 0.55)" opacity="1" />
+          <use xlink:href="#klg-burst" transform="translate(276 469) rotate(7) scale(0.61 0.61)" opacity="1" />
+          <use xlink:href="#klg-burst" transform="translate(575 482) rotate(7) scale(0.79 0.79)" opacity="1" />
+        </g>
+        <path fill="url(#klg-grain)" d="M0 0H720V600H0Z" pointer-events="none" /></svg
+    ></template>
+
+    <script>
+      "use strict";
+      const $ = (s) => document.querySelector(s);
+      const story = ["어제는 빨간 꽃이 피었어요", "오늘은 노란 꽃도 활짝 피었어요", "나비가 노란 꽃에 앉았어요"];
+      const starts = [
+        [0, 0.58, 1.06, 1.49],
+        [0, 0.51, 0.86, 1.31, 1.7],
+        [0, 0.52, 0.93, 1.33],
+      ];
+      const lines = ["꽃이 피었어요", "노란 꽃이 피었어요", "노란 꽃이 활짝 피었어요"];
+      const labels = ["이야기", "낱말", "문장", "공책", "함께 확인"];
+      const ratings = ["혼자 썼어요", "도움을 받았어요", "보고 썼어요", "다음에 쓸게요"];
+      const garden = $("#garden").innerHTML;
+      const guide = $("#guide");
+      const records = new Set();
+      let page = 0,
+        visited = new Set(),
+        quiz = false,
+        reading = "",
+        clue = false,
+        vocab = "",
+        grown = 0,
+        tryAgain = false,
+        writing = false,
+        help = 0,
+        maxHelp = 0,
+        paper = "",
+        rate = -1,
+        summary = false;
+      let replay = null;
+      let slow = true,
+        playing = false,
+        serial = 0,
+        tick = 0,
+        pause = 0,
+        toastTimer = 0;
+      const ico = (name, cls = "") => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+      const btn = (id, text, cls = "pill", attr = "") => `<button class="${cls}" data-act="${id}" ${attr}>${text}</button>`;
+      const speaker = (key) => btn("listen", ico("speaker"), "listen", `data-key="${key}" aria-label="${key} 듣기"`);
+      const word = (key, dot = "", cls = "", caption = key) =>
+        btn("word", caption + dot, "word " + cls, `data-key="${key}" aria-label="${key} 천천히 듣기"`);
+      function row(key, newWord = "") {
+        const a = key.split(" ");
+        return `<div class="listenrow" data-line="${key}">${speaker(key)}<div class="words">${a
+          .map((w, i) => word(w, i === a.length - 1 ? "." : "", newWord === w ? "new" : ""))
+          .join("")}</div></div>`;
+      }
+      function toast(s) {
+        clearTimeout(toastTimer);
+        $("#notice").textContent = s;
+        toastTimer = setTimeout(() => ($("#notice").textContent = ""), 5200);
+      }
+      function allLabel(on) {
+        return ico(on ? "stop" : "play") + (on ? "멈추기" : "모두 듣기");
+      }
+      function clearActive() {
+        document.querySelectorAll(".talking,.line-active").forEach((el) => el.classList.remove("talking", "line-active"));
+        cancelAnimationFrame(tick);
+      }
+      const synthesis = window.speechSynthesis;
+      let utterance = null,
+        currentPart = 0,
+        startTimeout = 0;
+      function koreanVoice() {
+        if (!synthesis || !window.SpeechSynthesisUtterance) return null;
+        const korean = synthesis.getVoices().filter((v) => /^ko(?:[-_]|$)/i.test(v.lang));
+        // Prefer the device's normal reading voice over character voices listed with a locale suffix.
+        return (
+          korean.find((v) => v.localService && v.default) ||
+          korean.find((v) => v.localService && !v.name.includes("(")) ||
+          korean.find((v) => v.localService) ||
+          korean[0]
+        );
+      }
+      koreanVoice(); // Request the browser's voice list before the first tap.
+      function silence() {
+        serial++;
+        playing = false;
+        clearTimeout(pause);
+        clearTimeout(startTimeout);
+        clearActive();
+        if (utterance) {
+          utterance = null;
+          synthesis.cancel();
+        }
+        const all = $('[data-act="all"]');
+        if (all) {
+          all.innerHTML = allLabel(false);
+          all.classList.remove("is-playing");
+        }
+      }
+      function speak(keys, anchor = null, all = false, start = 0) {
+        silence();
+        const job = serial;
+        replay = { keys, anchor, all };
+        const voice = koreanVoice();
+        if (!voice) {
+          toast("한국어 음성을 찾지 못했어요. 기기 설정에서 한국어 음성을 추가한 뒤 다시 눌러 보세요.");
+          return;
+        }
+        if (all) {
+          playing = true;
+          const b = $('[data-act="all"]');
+          b.innerHTML = allLabel(true);
+          b.classList.add("is-playing");
+        }
+        function one(i) {
+          if (serial !== job) return;
+          currentPart = i;
+          const key = keys[i];
+          const wordOnly = !key.includes(" ");
+          const line = wordOnly ? null : document.querySelector(`[data-line="${key}"]`);
+          const active = line?.querySelector(".listen") || anchor;
+          const timings = starts[story.indexOf(key)];
+          const tokens = line && timings ? [...line.querySelectorAll(".word")] : [];
+          const wordStarts = [...key.matchAll(/\S+/g)].map((w) => w.index);
+          const text = new SpeechSynthesisUtterance(key);
+          utterance = text;
+          text.lang = "ko-KR";
+          text.voice = voice;
+          text.rate = wordOnly || slow ? 0.82 : 1;
+          let prior = -1,
+            nativeBoundary = false;
+          const current = () => job === serial && utterance === text;
+          function mark(n) {
+            if (prior === n) return;
+            tokens[prior]?.classList.remove("talking");
+            tokens[n]?.classList.add("talking");
+            prior = n;
+          }
+          function fail() {
+            if (!current()) return;
+            silence();
+            toast("소리가 나오지 않아요. 기기의 한국어 음성과 소리 설정을 확인해 주세요.");
+          }
+          text.onstart = () => {
+            if (!current()) return;
+            clearTimeout(startTimeout);
+            active?.classList.add("talking");
+            if (wordOnly) records.add(key);
+            if (!tokens.length) {
+              line?.classList.add("line-active");
+              return;
+            }
+            const began = performance.now();
+            // If a voice provides no word positions, use approximate timing for the three story sentences.
+            function sync() {
+              if (!current() || nativeBoundary) return;
+              const elapsed = ((performance.now() - began) * text.rate) / 1000;
+              let n = 0;
+              while (n + 1 < timings.length && elapsed >= timings[n + 1]) n++;
+              mark(n);
+              tick = requestAnimationFrame(sync);
+            }
+            sync();
+          };
+          text.onboundary = (e) => {
+            if (!current() || !tokens.length || e.name === "sentence" || e.charIndex <= 0) return;
+            let n = 0;
+            while (n + 1 < wordStarts.length && e.charIndex >= wordStarts[n + 1]) n++;
+            if (n > 0) {
+              nativeBoundary = true;
+              cancelAnimationFrame(tick);
+              mark(n);
+            }
+          };
+          text.onend = () => {
+            if (!current()) return;
+            utterance = null;
+            clearTimeout(startTimeout);
+            clearActive();
+            if (i + 1 < keys.length) pause = setTimeout(() => one(i + 1), 360);
+            else silence();
+          };
+          text.onerror = fail;
+          startTimeout = setTimeout(fail, 6000);
+          try {
+            synthesis.speak(text);
+          } catch {
+            fail();
+          }
+        }
+        one(start);
+      }
+      function flower(red) {
+        const a = red ? "#ed6555" : "#ffcd39",
+          b = red ? "#cc4438" : "#ee9a1b";
+        return `<svg viewBox="0 0 164 145" aria-hidden="true">
+ <path d="M82 137Q89 89 80 56" stroke="#45854d" stroke-width="7" fill="none"/>
+ <path d="M82 132C86 104 111 90 144 96Q125 138 82 132" fill="#61a755"/>
+ <path d="M82 120Q38 127 19 84Q72 79 82 120" fill="#86bd56"/>
+ <path d="M41 96L82 121M86 131L122 107" fill="none" stroke="#418549" stroke-width="2.6" stroke-linecap="round"/>
+ <g transform="translate(81 56)">${Array.from(
+   { length: 8 },
+   (_, i) =>
+     `<g transform="rotate(${
+       i * 45
+     })"><ellipse cy="-28" rx="17" ry="24" fill="${a}" stroke="${b}" stroke-width="1.4"/><path d="M0-21L2-35" stroke="${b}" stroke-width="2.5" stroke-linecap="round"/></g>`
+ ).join("")}<circle r="22" fill="#d88621"/><circle cy="-2" r="20" fill="${
+   red ? "#ffcf45" : "#ffaf26"
+ }"/><path d="M-13-9Q-4-17 7-14" stroke="#ffed94" stroke-width="4" stroke-linecap="round" fill="none"/><g fill="#794124"><circle cx="-7" r="2.7"/><circle cx="7" r="2.7"/></g><path d="M-4 6Q0 11 4 6" fill="none" stroke="#794124" stroke-width="2.4" stroke-linecap="round"/></g></svg>`;
+      }
+      function windowPic(open) {
+        const shutter = `<path fill="#509776" stroke="#27634e" stroke-width="3.5" d="M0 0L${open ? -66 : 80} ${open ? 6 : 10}V${
+          open ? 168 : 162
+        }L0 174Z"/>
+ <g transform="scale(${open ? -0.84 : 1} 1)"><path d="M8 9L72 17V155L8 165Z" fill="#90c594" stroke="#32674b" stroke-width="2.7"/>
+ ${Array.from(
+   { length: 8 },
+   (_, i) => `<path d="M14 ${23 + 18 * i}l52 ${6 - i * 1.6}" stroke="#498867" stroke-width="5" stroke-linecap="round"/>`
+ ).join("")}
+ <circle cx="66" cy="88" r="5.4" fill="#ffd35a" stroke="#7d6227" stroke-width="2"/></g>`;
+        return `<svg viewBox="0 0 382 285" role="img" aria-label="${
+          open ? "두 덧문이 양옆으로 다 열려 하늘이 넓게 보여요." : "덧문 사이가 좁아서 하늘이 조금 보여요."
+        }" stroke-linejoin="round">
+ <rect x="76" y="33" width="230" height="216" rx="8" fill="#d2aa66" stroke="#845630" stroke-width="3"/>
+ <rect x="85" y="41" width="212" height="198" rx="5" fill="#ffebbc" stroke="#b9884c" stroke-width="2"/>
+ <path d="M98 53H284V227H98Z" fill="#a9deea" stroke="#905b38" stroke-width="4"/>
+ <circle cx="147" cy="101" r="23" fill="#fff18a"/>
+ <path d="M176 118q3-20 22-16c4-35 44-35 49-5q26-4 25 21z" fill="#fffdf1"/>
+ <path d="M99 190Q140 124 196 172Q241 148 283 156V225H99Z" fill="#99cd73"/>
+ <path d="M99 170Q140 154 201 196Q241 167 283 177V225H99Z" fill="#6baf62"/>
+ <path d="M219 142q8-8 17 1 9-9 16-2" stroke="#49888b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+ ${[118, 151, 177, 216, 250, 266]
+   .map(
+     (x, i) =>
+       `<g transform="translate(${x} ${203 - (i % 3) * 6})"><path d="M0 16V0" stroke="#4c874e" stroke-width="3"/><circle r="6.7" fill="${
+         i % 2 ? "#ffe362" : "#fff7f2"
+       }"/><circle r="3" fill="${i % 2 ? "#e8992b" : "#fc935e"}"/></g>`
+   )
+   .join("")}
+ <g transform="translate(98 53)">${shutter}</g><g transform="translate(284 53) scale(-1 1)">${shutter}</g>
+ <rect x="54" y="230" width="274" height="16" rx="6" fill="#edbd79" stroke="#87552f" stroke-width="3"/>
+ <path d="M64 235h244" stroke="#ffe6a7" stroke-width="4" stroke-linecap="round"/>
+ </svg>`;
+      }
+      const tag = (name, icon, time) => `<div class="tag">${ico(icon)}${name}<span class="smalltime">${time}분</span></div>`;
+      const heading = (s, key = "") => {
+        const label = key ? key + "?" : s.includes("headline") ? "꽃이 활짝 피었어요" : "";
+        return `<h1 tabindex="-1" ${label ? `aria-label="${label}"` : ""}>${s}${key ? speaker(key) : ""}</h1>`;
+      };
+      function tappable(text, marked = "") {
+        return text
+          .split(" ")
+          .map((piece) => {
+            const bare = piece.replace(/[.?!]$/, "");
+
+            const el = word(bare, piece.slice(bare.length), "headline", bare === "활짝을" ? "‘활짝’을" : bare);
+            return bare === marked ? `<span class="accent">${el}</span>` : el;
+          })
+          .join(" ");
+      }
+      const tips = (s) => `<p class="tips">${s}</p>`;
+      const fb = (s, yes = true) => `<div class="response ${yes ? "" : "try"}" role="status">${ico(yes ? "check" : "hint")}<span>${s}</span></div>`;
+      const both = (pic, s, cls = "") =>
+        `<section class="sheet ${cls}"><figure class="picture">${pic}</figure><div class="page">${s}</div></section>`;
+      const bar = (prev, next, act = "next", before = "back") =>
+        `<div class="bar">${
+          prev ? btn(before, ico("back") + prev, "back") : `<div class="stat">${ico("time")}오늘의 공부 <strong>15분</strong></div>`
+        }${next ? btn(act, next + ico("next"), "next") : ""}</div>`;
+      const choice = (id, img, label, state, correct, kind = "") =>
+        btn(
+          id,
+          img + label + (state === correct && id === correct ? ico("check", "check") : ""),
+          `choice ${kind} ${state === id ? (state === correct ? "good" : "retry") : ""}`,
+          `aria-pressed="${state === id}"`
+        );
+      const hint = (act, s) => btn(act, ico("hint") + s, "hint");
+      const panel = (s) => `<section class="sheet panel">${s}</section>`;
+      function storyScreen() {
+        if (quiz) {
+          const ok = reading === "red";
+          return (
+            both(
+              garden,
+              tag("이야기 확인", "book", 4) +
+                heading(tappable("어떤 꽃이 먼저 피었나요?"), "어떤 꽃이 먼저 피었나요") +
+                tips("먼저 핀 꽃을 눌러 보세요.") +
+                `<div class="choices">${choice("red", flower(true), "빨간 꽃", reading, "red", "flower")}${choice(
+                  "yellow",
+                  flower(false),
+                  "노란 꽃",
+                  reading,
+                  "red",
+                  "flower"
+                )}</div>` +
+                (ok
+                  ? fb("맞아요! 어제는 빨간 꽃이 먼저 피었어요.")
+                  : reading || clue
+                    ? fb("어제와 오늘 중 어느 날이 먼저일까요?", false)
+                    : `<div class="response">${hint("clue", "힌트 보기")}</div>`),
+              "activity"
+            ) + bar("다시 읽기", ok ? "낱말 놀이" : "")
+          );
+        }
+        return (
+          both(
+            garden,
+            tag("소리 내어 읽기", "book", 4) +
+              heading(tappable("꽃이 활짝 피었어요", "활짝")) +
+              tips(ico("touch") + "낱말을 누르면 천천히 읽어 줘요.") +
+              `<div class="read-lines">${story.map((s) => row(s)).join("")}</div>` +
+              `<div class="actionset audio-controls">${btn("all", allLabel(false), "pill primary")}${btn(
+                "slow",
+                ico("slow") + "천천히",
+                "pill",
+                `aria-pressed="${slow}" aria-label="문장 천천히 듣기" title="문장 천천히 듣기" `
+              )}${btn("again", ico("replay") + '<span class="again-text">한 번 더</span>', "pill again", 'aria-label="한 번 더 듣기"')}</div>`,
+            "first"
+          ) + bar("", "이야기 퀴즈")
+        );
+      }
+      function vocabScreen() {
+        const ok = vocab === "wide";
+        return (
+          panel(
+            tag("낱말 놀이", "flower", 2) +
+              heading(tappable("어느 창문이 활짝 열렸나요?", "활짝"), "어느 창문이 활짝 열렸나요") +
+              tips("그림을 보고 골라 보세요.") +
+              `<div class="choices windows">${choice("little", windowPic(false), "첫 번째 창문", vocab, "wide")}${choice(
+                "wide",
+                windowPic(true),
+                "두 번째 창문",
+                vocab,
+                "wide"
+              )}</div>` +
+              (ok
+                ? fb("그래요! 꽃도 활짝 피고, 창문도 활짝 열려요.")
+                : vocab
+                  ? fb("이 창문은 조금만 열렸어요. 더 넓게 열린 창문을 찾아보세요.", false)
+                  : "")
+          ) + bar("이야기", ok ? "문장 키우기" : "")
+        );
+      }
+      function sentenceScreen() {
+        const ok = grown === 2;
+        return (
+          both(
+            garden,
+            tag("문장 키우기", "sprout", 2) +
+              heading("말을 더해 볼까요?") +
+              tips("나비가 앉은 꽃을 보세요.") +
+              `<div class="grown">${lines
+                .slice(0, grown + 1)
+                .map((s, i) => row(s, ["", "노란", "활짝"][i]))
+                .join("")}</div>` +
+              (ok
+                ? fb("문장이 자랐어요! 마지막 문장을 소리 내어 읽어 보세요.")
+                : `<h2 class="prompt">${grown ? "꽃이 어떻게 피었나요?" : "무슨 색 꽃이 피었나요?"}</h2><div class="actionset">${(grown
+                    ? ["활짝", "살짝"]
+                    : ["파란", "노란"]
+                  )
+                    .map((x) => btn("pick", x, `answer ${tryAgain && x !== ["노란", "활짝"][grown] ? "retry" : ""}`, `data-text="${x}"`))
+                    .join("")}</div>` +
+                  (tryAgain
+                    ? fb(grown ? "꽃잎이 크게 벌어졌어요. 어떤 말이 어울릴까요?" : "노란색과 파란색 중에서 꽃잎과 같은 색을 골라 보세요.", false)
+                    : "")),
+            "activity"
+          ) + bar("낱말", ok ? "공책 쓰기" : "")
+        );
+      }
+      function writingScreen() {
+        const lead = tag("공책 쓰기", "pencil", 5);
+        if (!writing)
+          return (
+            both(
+              windowPic(true),
+              lead +
+                heading("먼저 말해 볼까요?") +
+                `<p class="prompt speak">${speaker("활짝을 넣어 한 문장으로 말해 보세요")}<span>${tappable(
+                  "활짝을 넣어 한 문장으로 말해 보세요.",
+                  "활짝을"
+                )}</span></p>` +
+                tips("그림을 보며 떠오른 말을 그대로 해도 좋아요.") +
+                `<div class="parent-note">${ico("note")}공책과 연필을 준비해요.</div>`,
+              "activity stage-writing"
+            ) + bar("문장", "쓰기 시작", "start")
+          );
+        const sample = help === 1 ? `<div class="words">${word("창문이")} …</div>` : help === 2 ? row("창문이 활짝 열렸어요") : "";
+        return (
+          both(
+            windowPic(true),
+            lead +
+              heading("공책에 써 보세요.") +
+              tips("방금 말한 문장을 공책에 써요. 다 쓰면 소리 내어 읽어 보세요.") +
+              `<div id="work-actions" class="actionset">${btn("prompt", ico("speaker") + "다시 듣기", "pill primary")}${
+                !help ? hint("first-hint", "첫 낱말 보기") : ""
+              }</div>` +
+              (help
+                ? `<div class="student-help">${sample}<div class="actionset">${help === 1 ? hint("full-hint", "예문 보기") : ""}${btn(
+                    "hide-help",
+                    "힌트 가리기",
+                    "pill"
+                  )}</div></div>`
+                : "") +
+              `<div class="actionset" style="margin-top:20px">${btn("together", ico("family") + "함께 써 볼래요", "pill")}</div>`,
+            "activity stage-writing"
+          ) + bar("말해 보기", "다 썼어요", "finished")
+        );
+      }
+      const helpNames = ["열어 본 힌트 없음", "첫 낱말을 봤어요", "예문을 봤어요"];
+      function checkScreen() {
+        if (summary)
+          return (
+            panel(
+              `<div class="summary-mark stamp">${flower(false)}</div>` +
+                heading(rate < 0 ? "오늘도 수고했어요!" : "한 걸음 더 자랐어요!") +
+                `<div class="summary-text"><p>보호자 확인 · ${rate < 0 ? "확인 전" : ratings[rate]}</p><p class="sm">공책 쓰기 · ${
+                  helpNames[maxHelp]
+                }</p>${rate < 0 ? "<p>나중에 공책을 보여 주고 함께 확인해요.</p>" : ""}</div>` +
+                `<div class="record"><p>오늘 눌러 들은 낱말</p>${
+                  records.size
+                    ? `<div class="words">${[...records].map((x) => word(x)).join("")}</div>`
+                    : '<span class="sm">따로 들은 낱말이 없어요.</span>'
+                }</div>` +
+                `<div class="actionset revisit">${btn("rewrite", ico("pencil") + "한 번 더 쓰기")}${btn(
+                  "restart",
+                  ico("replay") + "처음부터 다시",
+                  "pill primary"
+                )}</div>`
+            ) + bar("함께 확인", "")
+          );
+        return (
+          `<section class="sheet activity assess"><div class="review-art">${flower(true)}<h2>${
+            paper === "together" ? "함께 한 문장을 써 볼까요?" : "내 문장을 읽어 주세요."
+          }</h2><p>${
+            paper === "together" ? "아이의 말을 듣고 필요한 부분만 도와주세요." : "공책을 펴고 쓴 문장을 소리 내어 읽어 봐요."
+          }</p></div><div class="page">` +
+          tag("보호자와 함께", "family", 2) +
+          heading("어떻게 썼나요?") +
+          tips("보호자가 아이와 함께 골라 주세요.") +
+          `<div class="ratings" role="group" aria-label="보호자 확인">${ratings
+            .map((s, i) => btn("rating", s, "rating", `data-i="${i}" aria-pressed="${i === rate}"`))
+            .join("")}</div>` +
+          `<div class="sm">화면에서 본 도움 · ${
+            helpNames[maxHelp]
+          }</div><div class="parent-note"><p>그림과 뜻이 통하면 다른 표현도 좋아요. 잘 쓴 부분을 먼저 이야기해 주세요.</p><details><summary>예문 두 개 들어 보기</summary>${row(
+            "창문이 활짝 열렸어요"
+          )}${row("창문을 활짝 열었어요")}</details></div>` +
+          `<div class="actionset" style="margin-top:18px">${btn("later", "나중에 보여 줄래요", "pill")}</div></div></section>` +
+          bar("공책", rate >= 0 ? "오늘의 기록" : "", "result")
+        );
+      }
+      function render(fresh = true) {
+        silence();
+        replay = null;
+        $("#notice").textContent = "";
+        const focused = document.activeElement?.dataset.act;
+        const idx = document.activeElement?.dataset.i;
+        $("#steps").innerHTML = labels
+          .map((s, i) =>
+            btn(
+              "jump",
+              `<span class="num">${i !== page && visited.has(i) ? ico("check") : i + 1}</span>${s}`,
+              "step" + (visited.has(i) ? " done" : ""),
+              `data-i="${i}" ${i === page ? 'aria-current="step"' : ""}`
+            )
+          )
+          .join('<span class="dash" aria-hidden="true"></span>');
+        $("#lesson").innerHTML = [storyScreen, vocabScreen, sentenceScreen, writingScreen, checkScreen][page]();
+        if (fresh) {
+          window.scrollTo(0, 0);
+          $("#lesson h1").focus({ preventScroll: true });
+        } else if (focused) {
+          const target =
+            document.querySelector(`#lesson [data-act="${focused}"]${idx != null ? `[data-i="${idx}"]` : ""}`) ||
+            document.querySelector("#lesson .response,#lesson h1");
+          if (target) {
+            if (target.tagName !== "BUTTON") target.tabIndex = -1;
+            target.focus({ preventScroll: true });
+          }
+        }
+      }
+      function to(i) {
+        page = i;
+        summary = false;
+        help = 0;
+        render();
+      }
+      document.addEventListener("click", (event) => {
+        const b = event.target.closest("[data-act]");
+        if (!b) return;
+        const act = b.dataset.act,
+          key = b.dataset.key;
+        switch (act) {
+          case "word":
+          case "listen":
+            speak([key], b);
+            return;
+          case "all":
+            if (playing) silence();
+            else speak(story, null, true);
+            return;
+          case "again": {
+            if (!replay || (replay.anchor && !replay.anchor.isConnected)) {
+              speak(story, null, true);
+              return;
+            }
+            speak(replay.keys, replay.anchor, replay.all);
+            return;
+          }
+          case "slow":
+            slow = !slow;
+            b.setAttribute("aria-pressed", slow);
+            if (utterance && utterance.text.includes(" ")) speak(replay.keys, replay.anchor, replay.all, currentPart);
+            toast(slow ? "문장을 천천히 읽어요." : "문장을 보통 빠르기로 읽어요.");
+            return;
+          case "jump":
+            if (+b.dataset.i === 0) quiz = false;
+            to(+b.dataset.i);
+            return;
+          case "next":
+            if (!page && !quiz) {
+              quiz = true;
+              render();
+              return;
+            }
+            visited.add(page);
+            to(page + 1);
+            return;
+          case "back":
+            if (summary) {
+              summary = false;
+              render();
+              return;
+            }
+            if (!page) {
+              quiz = false;
+              render();
+              return;
+            }
+            if (page === 3 && writing) {
+              writing = false;
+              help = 0;
+              render();
+              return;
+            }
+            if (page === 1) quiz = true;
+            to(page - 1);
+            return;
+          case "red":
+          case "yellow":
+            reading = act;
+            break;
+          case "clue":
+            clue = true;
+            break;
+          case "little":
+          case "wide":
+            vocab = act;
+            break;
+          case "pick": {
+            const target = ["노란", "활짝"][grown];
+            tryAgain = b.dataset.text !== target;
+            if (!tryAgain) grown++;
+            render(false);
+            if (!tryAgain) speak([lines[grown]]);
+            return;
+          }
+          case "start":
+            writing = true;
+            help = 0;
+            render();
+            return;
+          case "prompt":
+            speak(["활짝을 넣어 한 문장으로 말해 보세요"], b);
+            return;
+          case "first-hint":
+            help = 1;
+            maxHelp = Math.max(maxHelp, 1);
+            break;
+          case "full-hint":
+            help = 2;
+            maxHelp = 2;
+            break;
+          case "hide-help":
+            help = 0;
+            break;
+          case "together":
+          case "finished":
+            paper = act;
+            visited.add(3);
+            rate = -1;
+            to(4);
+            return;
+          case "rating":
+            rate = Number(b.dataset.i);
+            break;
+          case "later":
+          case "result":
+            if (act === "later") {
+              rate = -1;
+              visited.delete(4);
+            } else visited.add(4);
+            summary = true;
+            render();
+            return;
+          case "rewrite":
+            writing = false;
+            help = maxHelp = 0;
+            rate = -1;
+            paper = "";
+            visited.delete(3);
+            visited.delete(4);
+            to(3);
+            return;
+          case "restart":
+            quiz = false;
+            reading = vocab = paper = "";
+            clue = tryAgain = writing = false;
+            grown = help = maxHelp = 0;
+            rate = -1;
+            visited.clear();
+            records.clear();
+            to(0);
+            return;
+          default:
+            return;
+        }
+        render(false);
+      });
+      $("#guide-open").onclick = () => {
+        silence();
+        guide.showModal();
+      };
+      $("#guide-close").onclick = () => guide.close();
+      guide.addEventListener("click", (event) => {
+        if (event.target === guide) {
+          const box = guide.getBoundingClientRect();
+          if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) guide.close();
+        }
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) silence();
+      });
+      window.addEventListener("pagehide", silence);
+      render(false);
+    </script>
+  </body>
+</html>
