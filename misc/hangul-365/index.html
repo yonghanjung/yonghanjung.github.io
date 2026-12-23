@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbf8ed">
+<link rel="icon" href="data:,">
+<title>한글쑥쑥 · 365일 읽기와 쓰기</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="data/lessons.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="head">
+  <a class="brand" href="./index.html" aria-label="한글쑥쑥 첫 화면"><svg class="mark" aria-hidden="true" viewBox="0 0 60 58" fill="none">
+              <path d="M4 25Q16 23 30 33Q44 23 56 25V50Q44 49 30 56Q16 49 4 50Z" fill="#10775e" />
+              <path
+                d="M8 20Q21 20 30 29Q40 20 52 20V45Q40 45 30 52Q20 45 8 45Z"
+                fill="#fffdf3"
+                stroke="#19674f"
+                stroke-width="2.6"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M30 29V51M13 29q7 1 11 4m-11 4q7 1 11 4m22-12q-7 1-11 4m11 4q-7 1-11 4"
+                stroke="#70b592"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <path d="M30 28Q27 15 35 10" stroke="#19674f" stroke-width="3" stroke-linecap="round" />
+              <path d="M30 19C30 8 24 4 13 6q2 13 17 13" fill="#81b749" />
+              <path d="M31 15Q29 1 46 1Q47 14 31 15" fill="#269c62" />
+              <circle cx="52.5" cy="11.5" r="4.6" fill="#f5b428" />
+            </svg>한글<span>쑥쑥</span></a>
+  <nav class="top" aria-label="수업 선택" id="tools"></nav>
+</header>
+<div id="storage" role="alert" hidden>저장이 꺼져 있어요. 이 창을 닫으면 오늘 푼 기록이 사라져요.</div>
+<div id="date"></div>
+<main>
+<nav id="steps" aria-label="학습 단계"></nav>
+<div id="page"></div>
+</main>
+<footer><span>하루 15분 · 초등 2학년</span><span>AI가 읽는 한국어 음성 · Supertonic 3</span></footer>
+<dialog id="modal" aria-label="학습 도움말"></dialog>
+<div id="msg" role="status" aria-live="polite"></div>
+<noscript>이 수업을 열려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+</body></html>

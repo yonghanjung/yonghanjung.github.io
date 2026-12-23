@@ -48,7 +48,7 @@ nav_order: 7
     <div class="misc-game-links">
       <a class="misc-play" href="{{ '/misc/math-by-hayden-j/' | relative_url }}" aria-label="Play Quick Math by Hayden.J">Quick Math</a>
       <a class="misc-play" href="{{ '/misc/hayden-math/' | relative_url }}" aria-label="Play Math Lab by Hayden.J">Math Lab</a>
-      <a class="misc-play" href="{{ '/misc/hangul-30/' | relative_url }}" lang="ko" aria-label="한글쑥쑥 시작하기">한글쑥쑥</a>
+      <a class="misc-play" href="{{ '/misc/hangul-365/' | relative_url }}" lang="ko" aria-label="한글쑥쑥 시작하기">한글쑥쑥</a>
     </div>
   </article>
   <article class="misc-project misc-project--sports">
