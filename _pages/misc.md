@@ -25,7 +25,9 @@ nav_order: 7
 .misc-game-links { display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:auto; }
 .misc-game-links .misc-play { margin-top:0; }
 .misc-play:hover { filter: brightness(1.12); }
-.misc-project--sports, .misc-project--daily { grid-column: 1 / -1; }
+.misc-project--sports, .misc-project--daily, .misc-project--reading { grid-column: 1 / -1; }
+.misc-project--reading h2, .misc-project--reading p { color: var(--global-text-color, #253c43); }
+.misc-project--reading::before, .misc-project--reading .misc-play { background: #22523e; }
 .misc-archive { grid-column: 1 / -1; border: 1px solid var(--global-divider-color, #dce4e3); border-radius: 12px; }
 .misc-archive summary { cursor: pointer; min-height: 44px; padding: 0.6rem 1rem; font-weight: 600; }
 .misc-archive summary:focus-visible { outline: 2px solid #168278; outline-offset: 4px; border-radius: 10px; }
@@ -42,7 +44,7 @@ nav_order: 7
 @media (max-width: 339px) { .misc-portfolio { grid-template-columns: 1fr; } }
 </style>
 
-<section class="misc-portfolio" aria-label="Games, sports, and music">
+<section class="misc-portfolio" aria-label="Games, reading, writing, sports, and music">
   <article class="misc-project misc-project--workshop misc-project--daily">
     <h2>Daily</h2>
     <div class="misc-game-links">
@@ -50,6 +52,11 @@ nav_order: 7
       <a class="misc-play" href="{{ '/misc/hayden-math/' | relative_url }}" aria-label="Play Math Lab by Hayden.J">Math Lab</a>
       <a class="misc-play" href="{{ '/misc/hangul-365/' | relative_url }}" lang="ko" aria-label="한글쑥쑥 시작하기">한글쑥쑥</a>
     </div>
+  </article>
+  <article class="misc-project misc-project--reading">
+    <h2>English Reading &amp; Writing &middot; My Story Library</h2>
+    <p>Explore 50 books and 239 chapters. Read or listen, play word games, and write your own stories.</p>
+    <a class="misc-play" href="{{ '/children-reading/' | relative_url }}" aria-label="Open library for English reading and writing">Open library</a>
   </article>
   <article class="misc-project misc-project--sports">
     <div class="misc-category">Sports &middot; Game</div>
