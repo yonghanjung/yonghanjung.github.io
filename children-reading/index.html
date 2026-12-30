@@ -2772,6 +2772,20 @@
         padding-bottom: 12px;
         border-bottom: 1px solid var(--line);
       }
+      .source-controls {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        max-width: 100%;
+      }
+      #source-listen {
+        min-width: 107px;
+        min-height: 44px;
+        padding: 9px 15px;
+        font-size: 16px;
+        gap: 8px;
+      }
       .source-view .source-band span {
         display: inline-flex;
         gap: 7px;
@@ -5501,9 +5515,12 @@
         return `<section class="main-section source-view">
   <div class="source-nameplate">${sprig}${id === 1500 ? esc(book.author) : esc(single ? book.author : book.title) + " · " + sourceName(id)}</div>
   <h1 class="source-chapter">${esc(single ? book.title : story.title)}</h1>
-  <div class="source-band"><span>${icon("sound")}${isRecorded ? "Recorded reading" : "Device voice, if available"}</span><span>${icon("bookmark")}${
-    saved ? "Place saved" : "Place saved for this visit"
-  }</span></div>
+  <div class="source-band">
+    <div class="source-controls">
+     ${btn("listen", icon("sound") + "Listen", "primary", 'id="source-listen" aria-pressed="false" ' + label("Listen to the original text"))}
+     <span id="source-voice">${isRecorded ? "Recorded reading" : "English voice"}</span>
+    </div>
+    <span>${icon("bookmark")}${saved ? "Place saved" : "Place saved for this visit"}</span></div>
   <article class="source-text">${article}</article>
   <div class="source-navigation">
    ${btn(
@@ -5789,10 +5806,10 @@
         );
         const notice = sourceNotices[id] || entry.warning || "Read this older book with a grown-up. Choose a part to enjoy together.";
         const voiceHelp = !spoken.length
-          ? "Listen uses a local English voice on your device, if available."
+          ? "Tap Listen or a sentence to hear your browser’s English voice."
           : single
-            ? "Listen to the recorded story one page at a time."
-            : `A speaker marks a recorded ${unit}. Other pages can use a local English voice on your device, if available.`;
+            ? "Tap Listen or a sentence to hear the recording. If it won’t play, try the English voice."
+            : `A speaker marks a recorded ${unit}. Tap Listen or a sentence. Pages without a recording use your browser’s English voice.`;
         modal(
           esc(book.title),
           `${editionTabs(shelf, true)}
@@ -6669,7 +6686,7 @@
    .join("")}</ul>
  <p class="fine">The opening scenes for Moses and the storm also draw on Exodus 1:22 and Mark 4:1. </p>
  <h3>Voices and privacy</h3>
- <p class="fine">We made the children’s story recordings with an AI voice model called Kokoro-82M. The first eight books also include recordings of activity instructions. Other activities and word definitions can use a local English voice on this device. In Original text, listen to complete recordings of Peter Rabbit and The Ugly Duckling, three fables, a passage from Mark and the first chapter of four novels. Other sections can use an English voice on this device, when available. The model and the Misaki pronunciation dictionary use the Apache License 2.0. The library includes the resulting recordings. The model and dictionary are not included.</p>
+ <p class="fine">We made the children’s story recordings with an AI voice model called Kokoro-82M. The first eight books also include recordings of activity instructions. Other activities and word definitions can use a local English voice on this device. In Original text, listen to complete recordings of Peter Rabbit and The Ugly Duckling, three fables, a passage from Mark and the first chapter of four novels. For public original texts, the browser can also read with its default English voice. Depending on the browser, this voice may use an online service. Your writing uses local voices only. The model and the Misaki pronunciation dictionary use the Apache License 2.0. The library includes the resulting recordings. The model and dictionary are not included.</p>
  <p class="fine">Listen can read a child’s own writing using an English voice on this device, if available. Your notes and bookmarks stay in this browser. The library requests books, pictures and audio from this site. It never uploads your writing. An offline copy has its own bookmarks. Use “Save text” to keep a separate copy of a note.</p>
  <div class="row-center">${btn("bookfile", icon("save") + "Save library offline")}</div>`
         );
@@ -6776,8 +6793,20 @@
         status.textContent = "";
         const host = panel || status;
         if (retry) {
-          host.innerHTML = '<span class="audio-retry">' + esc(message) + btn("retry-audio", icon("sound") + "Tap to play", "retry-play") + "</span>";
+          const alternative = isPublishedText(retryTracks) && retryTracks[0].key ? btn("source-english", "Use English voice", "retry-play") : "";
+          host.innerHTML =
+            '<span class="audio-retry">' + esc(message) + btn("retry-audio", icon("sound") + "Tap to play", "retry-play") + alternative + "</span>";
         } else host.textContent = message;
+      }
+      // Only the public text of the current page may use the browser's default voice.
+      // A reader's notes and the writing activity always require a local voice.
+      function isPublishedText(tracks) {
+        if (mode !== "original" || !reading || !tracks?.length) return false;
+        const page = reading.pages[reading.page];
+        return tracks.every(
+          (t) =>
+            t.original === true && Number.isInteger(t.sid) && page[t.sid]?.text === t.text && typeof t.text === "string" && page[t.sid].key === t.key
+        );
       }
       function retryReading(remaining, message = "") {
         stopAudio();
@@ -6926,6 +6955,14 @@
           b.setAttribute("aria-label", on ? "Stop reading" : "Listen to this page");
           b.title = b.getAttribute("aria-label");
         }
+        const source = mode === "original" && $("#source-listen");
+        if (source) {
+          source.innerHTML = icon(on ? "stop" : "sound") + (on ? "Stop" : "Listen");
+          source.setAttribute("aria-pressed", String(on));
+          source.setAttribute("aria-label", on ? "Stop reading the original text" : "Listen to the original text");
+          source.title = source.getAttribute("aria-label");
+          if (!on) $("#source-voice").textContent = reading.book.audio[reading.chapter] ? "Recorded reading" : "English voice";
+        }
         const w = dialog.open && dialog.querySelector('[data-act^="pronounce:"]');
         if (w) {
           w.innerHTML = icon(on ? "stop" : "sound") + (on ? "Stop" : "Listen");
@@ -7025,7 +7062,8 @@
         else node.start();
       }
 
-      function readQueue(tracks) {
+      function readQueue(tracks, useEnglish = false) {
+        if (useEnglish && !isPublishedText(tracks)) return;
         if (
           pendingReading &&
           pendingReading.length === tracks.length &&
@@ -7038,10 +7076,12 @@
         pendingReading = tracks;
         readingStatus("Loading…");
         setReadingSession(true);
-        const start = () => playTracks(tracks, token);
-        if (!waitForAudio(tracks, token, start)) start();
+        const start = () => playTracks(tracks, token, useEnglish);
+        if (useEnglish || !waitForAudio(tracks, token, start)) start();
       }
-      function playTracks(tracks, token) {
+      function playTracks(tracks, token, useEnglish) {
+        const sourceText = isPublishedText(tracks);
+        let preferDefault = useEnglish;
         const started = () => {
           if (token !== serial) return;
           if (pendingReading) {
@@ -7055,7 +7095,7 @@
           if (token === serial) retryReading(tracks.slice(index), msg);
         };
         const deviceError = "This device doesn’t have a local English voice available.";
-        const hasSound = tracks.some((t) => !!bank[t.key]);
+        const hasSound = !useEnglish && tracks.some((t) => !!bank[t.key]);
         let ctx = null,
           cast = null,
           index = 0,
@@ -7083,8 +7123,66 @@
           }
           voiceTimer = setTimeout(next, pauseBetween(track, tracks[index], recorded));
         }
+        function speakOriginal(t) {
+          if (token !== serial || !sourceText || !isPublishedText([t])) return;
+          const synth = window.speechSynthesis;
+          if (!synth || !window.SpeechSynthesisUtterance) {
+            notify("English speech is unavailable in this browser.");
+            return;
+          }
+          $("#source-voice").textContent = "English voice";
+          // Start inside the tap even when the browser has not populated its voice list.
+          if (!preferDefault && !cast) {
+            try {
+              cast = castVoices();
+            } catch {}
+            if (!cast) preferDefault = true;
+          }
+          const voice = preferDefault ? null : cast.N;
+          const u = (utterance = new SpeechSynthesisUtterance(reading.pages[reading.page][t.sid].text));
+          const valid = () => token === serial && utterance === u;
+          const fail = () => {
+            if (!valid()) return;
+            if (!voice) {
+              notify("Couldn't start the English voice.");
+              return;
+            }
+            clearTimeout(voiceTimer);
+            u.onstart = u.onend = u.onerror = null;
+            utterance = null;
+            preferDefault = true;
+            try {
+              synth.cancel();
+            } catch {}
+            speakOriginal(t);
+          };
+          u.onerror = fail;
+          u.onstart = () => {
+            if (!valid()) return;
+            clearTimeout(voiceTimer);
+            voiceTimer = setTimeout(fail, 35000);
+            started();
+          };
+          u.onend = () => {
+            if (valid()) goNext(t, false);
+          };
+          voiceTimer = setTimeout(fail, voice ? 3800 : 6500);
+          try {
+            u.lang = voice?.lang || "en-US";
+            if (voice) u.voice = voice;
+            u.rate = 0.92;
+            if (synth.paused) synth.resume();
+            synth.speak(u);
+          } catch {
+            fail();
+          }
+        }
         function talk(t) {
           if (token !== serial) return;
+          if (sourceText) {
+            speakOriginal(t);
+            return;
+          }
           if (!cast) cast = castVoices();
           if (!cast) {
             if (waits++ < 7) {
@@ -7122,7 +7220,8 @@
             stopAudio();
             return;
           }
-          if (nativeReader && bank[track.key]) {
+          if (sourceText && !useEnglish && bank[track.key]) $("#source-voice").textContent = "Recorded reading";
+          if (!useEnglish && nativeReader && bank[track.key]) {
             try {
               playMedia(
                 track.key,
@@ -7378,8 +7477,11 @@
             save();
             render(false);
             break;
+          case "source-english":
+            if (isPublishedText(retryTracks)) readQueue(retryTracks, true);
+            break;
           case "retry-audio":
-            if (retryTracks) readQueue(retryTracks);
+            if (retryTracks) readQueue(retryTracks, isPublishedText(retryTracks) && !retryTracks[0].key);
             break;
           case "listen":
             listen();
