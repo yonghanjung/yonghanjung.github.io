@@ -7141,6 +7141,8 @@
           const voice = preferDefault ? null : cast.N;
           const u = (utterance = new SpeechSynthesisUtterance(reading.pages[reading.page][t.sid].text));
           const valid = () => token === serial && utterance === u;
+          const requestedAt = performance.now();
+          let began = false;
           const fail = () => {
             if (!valid()) return;
             if (!voice) {
@@ -7159,12 +7161,16 @@
           u.onerror = fail;
           u.onstart = () => {
             if (!valid()) return;
+            began = true;
             clearTimeout(voiceTimer);
             voiceTimer = setTimeout(fail, 35000);
             started();
           };
           u.onend = () => {
-            if (valid()) goNext(t, false);
+            if (!valid()) return;
+            // Some engines signal an immediate end without playing a single word.
+            if (!began && performance.now() - requestedAt < 100) return fail();
+            goNext(t, false);
           };
           voiceTimer = setTimeout(fail, voice ? 3800 : 6500);
           try {
