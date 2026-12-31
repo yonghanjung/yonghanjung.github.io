@@ -3832,7 +3832,9 @@
         display: block;
         height: 100%;
         width: 100%;
-        object-fit: cover;
+        object-fit: contain;
+        object-position: center;
+        background: var(--sheet);
       }
       .source-view .original-art {
         float: right;
@@ -3855,8 +3857,11 @@
       }
       dialog:has(.panel-art) .close {
         position: absolute;
-        top: 12px;
-        right: 12px;
+        top: auto;
+        bottom: 10px;
+        right: 10px;
+        width: 44px;
+        height: 44px;
         z-index: 2;
         margin: 0;
         background: white;
@@ -3912,8 +3917,10 @@
         margin-top: 4px;
       }
       .panel-art figcaption {
-        padding: 14px 19px;
-        text-align: center;
+        flex-shrink: 0;
+        min-height: 64px;
+        padding: 12px 62px 12px 16px;
+        text-align: left;
         font: 600 16px/1.4 var(--sans);
         color: var(--pine);
       }
@@ -3926,7 +3933,7 @@
         .in-chapter .long-page .spread > .art.painted-plate {
           width: min(100%, 346px);
           margin-inline: auto;
-          aspect-ratio: 0.94;
+          aspect-ratio: 6 / 7;
         }
       }
       @media (max-height: 460px) {
@@ -3935,7 +3942,7 @@
         }
         .panel-art figcaption {
           font-size: 14px;
-          padding: 8px;
+          padding: 9px 62px 9px 14px;
         }
       }
     </style>
@@ -9631,26 +9638,42 @@
 </svg>`;
       }
 
+      // Only the open spread requests a picture. A failed request can still show its original drawing.
+      const sceneImages = new Set("21011 21012 21021 21022 21031 21032 21041 21042 21051 21052 210000 210002 210003 210004".split(" ").map(Number));
       let activePlate = null;
+      function drawing(code) {
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(paintStoryPlate(paintedPages[code], code));
+      }
+      function sceneImage({ code, src, title }) {
+        return '<img alt="' + esc(title) + '" src="' + src + '" data-scene-image="' + code + '" draggable="false">';
+      }
+      document.addEventListener(
+        "error",
+        (event) => {
+          const image = event.target;
+          const code = Number(image?.dataset?.sceneImage);
+          if (!image?.isConnected || !sceneImages.has(code) || image.getAttribute("src") !== "scene-" + code + ".webp") return;
+          const src = drawing(code);
+          if (activePlate?.code === code) activePlate.src = src;
+          image.src = src;
+        },
+        true
+      );
       function paintedSpread(code, source = false) {
         const detail = paintedPages[code];
         if (!detail) return "";
         const title = detail.split(" ").slice(4).join(" ");
-        const svg = paintStoryPlate(detail, code);
-        const src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-        activePlate = { src, title };
+        const src = sceneImages.has(code) ? "scene-" + code + ".webp" : drawing(code);
+        activePlate = { code, src, title };
         return btn(
           "enlarge-plate",
-          '<img alt="' + esc(title) + '" src="' + src + '" draggable="false" /><span class="zoom">' + icon("enlarge") + "</span>",
+          sceneImage(activePlate) + '<span class="zoom">' + icon("enlarge") + "</span>",
           "art painted-plate" + (source ? " original-art" : ""),
           label("Enlarge illustration. " + title)
         );
       }
       function enlargePlate() {
-        if (!activePlate) return;
-        const { src, title } = activePlate;
-
-        showPlate('<img src="' + src + '" alt="' + esc(title) + '" draggable="false">', title);
+        if (activePlate) showPlate(sceneImage(activePlate), activePlate.title);
       }
       function showPlate(art, caption) {
         modal(
