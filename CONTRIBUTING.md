@@ -8,7 +8,13 @@ We welcome your pull requests (PRs).
 For minor fixes (e.g., documentation improvements), feel free to submit a PR directly.
 If you would like to implement a new feature or a bug, please make sure you (or someone else) has opened an appropriate issue first; in your PR, please mention the issue it addresses.
 
-Note that since [#2048](https://github.com/alshedivat/al-folio/pull/2048) al-folio uses the [prettier formatter](https://prettier.io/) for its code, meaning all new submitted code must conform to its standard. If you don't have `prettier` installed for your setup and the `prettier` code check fails when submitting a PR, you can check the referred failed action in our repo. In that action there will be an artifact with an HTML diff showing the needed changes.
+## Formatting
+
+Run `npm ci` with Node.js 24 and then `npm run format:check` to run the same Prettier check as GitHub Actions.
+To format one file, run `npx prettier --write path/to/file`. Use `npm run format` to format the whole site.
+
+To check staged files before each commit, run `ln -s ../../bin/check-staged-format.mjs .git/hooks/pre-commit` from the repository root in a standard clone with no existing pre-commit hook.
+The check reads staged content and leaves your edits untouched. If Prettier is missing or damaged, reinstall it with `npm ci`.
 
 ## Issues
 
