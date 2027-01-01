@@ -5787,6 +5787,7 @@
         return pages;
       }
       function sourcePage(id, chapter, number = 0) {
+        loadGallery();
         const shelf = books.find((b) => b.id === id);
         if (!shelf || !Number.isInteger(chapter) || !Number.isInteger(number)) return;
         const book = sourceBook(id);
@@ -6121,6 +6122,7 @@
         if (tales) findTales(b);
       }
       function sourceContents(id) {
+        loadGallery();
         const shelf = books.find((b) => b.id === id);
         if (!shelf) return;
         if (!sourceMemo.has(id))
@@ -10995,7 +10997,111 @@
         2002: [1122, 1402, 561, 700],
         2003: [1122, 1402, 561, 701],
       };
+      // The optional illustration catalogue never blocks the text, narration or saved place.
+      const galleryRoot = new URL("../children-reading-art/", libraryRoot);
+      let gallery = new Map(),
+        galleryPending = false,
+        galleryNext = 0;
+      function catalogueImages(data) {
+        if (data?.version !== 1 || !Array.isArray(data.scenes) || data.scenes.length > 5000) return null;
+        const entries = new Map(),
+          used = new Set();
+        for (const s of data.scenes) {
+          if (
+            s?.verified !== true ||
+            !catalog.includes(s.book) ||
+            !Number.isInteger(s.section) ||
+            s.section < 1 ||
+            s.section > 999 ||
+            !Number.isInteger(s.page) ||
+            s.page < 1 ||
+            s.page > 9999
+          )
+            continue;
+          const key = [s.book, s.section - 1, s.page - 1].join(".");
+          const file = "original-" + s.book + "-" + s.section + "-" + s.page + ".webp";
+          if (s.key !== key || s.file !== file || entries.has(key) || !/^[a-f0-9]{64}$/.test(s.sha256) || used.has(s.sha256)) continue;
+          if (typeof s.caption !== "string" || !s.caption.trim() || s.caption.length > 160 || /[<>\u0000-\u001f]/.test(s.caption)) continue;
+          entries.set(key, { url: new URL(file, galleryRoot).href, caption: s.caption, chapter: s.sectionTitle });
+          used.add(s.sha256);
+        }
+        return entries;
+      }
+      async function loadGallery() {
+        if (galleryPending || Date.now() < galleryNext || !/^https?:$/.test(galleryRoot.protocol)) return;
+        galleryPending = true;
+        galleryNext = Date.now() + 60000;
+        const request = new AbortController();
+        const timer = setTimeout(() => request.abort(), 12000);
+        try {
+          const res = await fetch(new URL("scenes.json", galleryRoot).href, {
+            credentials: "omit",
+            referrerPolicy: "no-referrer",
+            mode: "same-origin",
+            cache: "no-cache",
+            redirect: "error",
+            signal: request.signal,
+          });
+          if (!res.ok) return;
+          const data = await res.text();
+          if (data.length > 4000000) return;
+          const next = catalogueImages(JSON.parse(data));
+          if (!next?.size) return;
+          gallery = next;
+          galleryNext = Date.now() + 15 * 60 * 1000;
+          const key = openPageKey();
+          if (gallery.has(key)) refreshPicture(key);
+        } catch {
+          // Leave the earlier illustrations in place when this separate collection is offline.
+        } finally {
+          clearTimeout(timer);
+          galleryPending = false;
+        }
+      }
+      function openPageKey() {
+        return mode === "original" && reading ? [reading.id, reading.chapter, reading.page].join(".") : "";
+      }
+      function refreshPicture(key) {
+        if (!key || openPageKey() !== key) return;
+        const article = app.querySelector(".source-view .source-text");
+        if (!article?.isConnected) return;
+        const old = app.querySelector(".source-view .original-art");
+        const focused = old && document.activeElement === old;
+        const replacement = originalPicture(key);
+        if (old) old.outerHTML = replacement;
+        else if (replacement) article.insertAdjacentHTML("beforebegin", replacement);
+        if (focused) (app.querySelector(".source-view .original-art") || app).focus({ preventScroll: true });
+      }
       function originalPicture(where) {
+        activePlate = null;
+        const scene = gallery.get(where);
+        if (scene && scene.chapter === reading.book.chapters[reading.chapter].title) {
+          const title = scene.caption;
+          const art = '<img data-original-key="' + where + '" draggable="false" alt="' + esc(title) + '" src="' + esc(scene.url) + '">';
+          activePlate = { code: where, title, art };
+          return btn(
+            "enlarge-plate",
+            art + '<span class="zoom">' + icon("enlarge") + "</span>",
+            "art painted-plate original-art first-edition",
+            label("Enlarge illustration. " + title)
+          );
+        }
+        return localPicture(where);
+      }
+      document.addEventListener(
+        "error",
+        (event) => {
+          const image = event.target,
+            key = image?.dataset?.originalKey;
+          if (!key || !image.isConnected || !gallery.has(key)) return;
+          gallery.delete(key);
+          if (key !== openPageKey()) return;
+          if (dialog.open && dialog.querySelector("img[data-original-key]")) dialog.close();
+          refreshPicture(key);
+        },
+        true
+      );
+      function localPicture(where) {
         const code = sourcePlates[where];
         if (!code) return "";
         if (code < 10000) {
